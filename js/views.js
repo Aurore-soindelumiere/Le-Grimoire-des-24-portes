@@ -140,8 +140,10 @@
       '<div class="facade__garland" aria-hidden="true"></div>' +
       (G.orn ? G.orn.lantern('facade__lantern facade__lantern--l') + G.orn.lantern('facade__lantern facade__lantern--r') : '') +
       '<div class="facade__crest" aria-hidden="true"><svg viewBox="0 0 120 60"><defs><linearGradient id="fcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7B8"/><stop offset=".5" stop-color="#D9B47E"/><stop offset="1" stop-color="#9C6A3A"/></linearGradient></defs><path d="M60 4l5 18 18 5-18 5-5 18-5-18-18-5 18-5Z" fill="url(#fcg)"/><path d="M60 14l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="#FFF6DD" opacity=".7"/><path d="M8 40c20 0 30-8 42-14M112 40c-20 0-30-8-42-14" fill="none" stroke="url(#fcg)" stroke-width="1.4"/></svg></div>' +
+      todayRibbon(today, phase) +
       '<div class="board-wrap"><div class="board" style="--board:url(' + G.art.abs(BOARD.src) + ')">' +
-      '<img class="board__img" src="' + BOARD.src + '" width="' + BOARD.w + '" height="' + BOARD.h + '" alt="" fetchpriority="high">' +
+      '<img class="board__img" src="' + BOARD.src + '" srcset="' + BOARD.srcset + '" sizes="(min-width: 800px) 740px, 96vw" width="2400" height="2591" alt="" fetchpriority="high">' +
+      boardLights() +
       '<ol class="board__doors">' + doors + '</ol>' +
       '</div><div class="board__flash" aria-hidden="true"></div></div>' +
       '<p class="board__legend"><span><i class="lg lg--today"></i>Porte du jour</span><span><i class="lg lg--open"></i>À ouvrir</span><span><i class="lg lg--lock"></i>Bientôt</span></p>' +
@@ -150,6 +152,19 @@
       '<div data-install-slot></div>' +
       '</section>';
 
+    var rib = G.$('[data-today]', main);
+    if (rib) rib.addEventListener('click', function () {
+      var t = rib.getAttribute('data-today');
+      var db = G.$('.bdoor__btn[data-door="' + t + '"]', main);
+      if (!db) return;
+      db.scrollIntoView({ behavior: G.motionOK() ? 'smooth' : 'auto', block: 'center' });
+      setTimeout(function () { openDoor(+t, db); }, G.motionOK() ? 450 : 0);
+    });
+    var bimg = G.$('.board__img', main), bel = G.$('.board', main);
+    if (bimg && bel) {
+      var useCur = function () { if (bimg.currentSrc) bel.style.setProperty('--board', 'url("' + bimg.currentSrc + '")'); };
+      if (bimg.complete) useCur(); else bimg.addEventListener('load', useCur);
+    }
     G.$$('.door__btn, .bdoor__btn', main).forEach(function (b) {
       b.addEventListener('click', function () { openDoor(+b.getAttribute('data-door'), b); });
     });
@@ -179,7 +194,10 @@
 
   /* Le calendrier illustré : une seule image et l'emplacement de chaque battant (en pixels de l'image) */
   var BOARD = {
-    src: 'assets/illustre/calendrier.jpg', w: 703, h: 759,
+    // coordonnées exprimées sur une base 703 × 759 (valables pour toutes les tailles de l'image)
+    src: 'assets/illustre/calendrier-1200.webp', w: 703, h: 759,
+    srcset: 'assets/illustre/calendrier-1200.webp 1200w, assets/illustre/calendrier-1800.webp 1800w, assets/illustre/calendrier-2400.webp 2400w',
+    lanterns: [[15, 290], [238, 142], [472, 146], [580, 127], [355, 301], [469, 299], [15, 459], [131, 470], [15, 645], [127, 630], [246, 655], [467, 641], [585, 628], [690, 655], [528, 100]],
     doors: [
       [30, 64, 106, 195], [144, 50, 218, 195], [257, 48, 334, 193], [375, 54, 453, 194], [494, 49, 567, 194], [604, 64, 679, 194],
       [31, 224, 106, 350], [144, 231, 218, 350], [258, 220, 334, 350], [374, 224, 450, 350], [489, 228, 567, 352], [600, 222, 680, 350],
@@ -187,6 +205,29 @@
       [32, 556, 111, 699], [145, 551, 225, 704], [261, 560, 336, 698], [370, 554, 450, 704], [488, 554, 570, 706], [603, 556, 679, 701]
     ]
   };
+  /* lanternes qui vacillent et guirlandes qui scintillent, posées sur l'image */
+  function boardLights() {
+    var h = '<div class="board__lights" aria-hidden="true">';
+    BOARD.lanterns.forEach(function (p, i) {
+      h += '<span class="glim" style="left:' + (p[0] / BOARD.w * 100).toFixed(2) + '%;top:' + (p[1] / BOARD.h * 100).toFixed(2) + '%;--d:' + (-(i * 0.37) % 2.4).toFixed(2) + 's"></span>';
+    });
+    var seed = 11;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    [52, 222, 386, 552].forEach(function (y) {
+      for (var k = 0; k < 8; k++) {
+        h += '<span class="twk" style="left:' + (4 + rnd() * 92).toFixed(1) + '%;top:' + ((y - 18 + rnd() * 34) / BOARD.h * 100).toFixed(2) + '%;--d:' + (-rnd() * 3).toFixed(2) + 's;--s:' + (0.5 + rnd() * 0.7).toFixed(2) + '"></span>';
+      }
+    });
+    return h + '</div>';
+  }
+  /* ruban « porte du jour » au-dessus du calendrier */
+  function todayRibbon(today, phase) {
+    if (!today) return '';
+    if (G.treasure.has(today)) {
+      return '<p class="today-ribbon today-ribbon--done"><span class="today-ribbon__in">Porte du jour explorée · rendez-vous demain</span></p>';
+    }
+    return '<p class="today-ribbon"><button type="button" class="today-ribbon__in" data-today="' + today + '">Aujourd’hui · porte n° ' + today + ' <b>Ouvrir</b></button></p>';
+  }
   function openDoor(n, btn) {
     var li = btn.parentNode;
     if (!G.time.isOpen(n)) {
@@ -210,7 +251,17 @@
     board.classList.add('is-zoom');
     setTimeout(function () { li.classList.add('is-opening'); }, 650);
     setTimeout(function () { G.fx.burstAt(btn, { count: 40, radius: 140, lift: 60 }); }, 1000);
-    setTimeout(function () { location.hash = '#/porte/' + n; }, 1750);
+    setTimeout(function () {
+      var portal = document.createElement('div');
+      portal.className = 'portal';
+      document.body.appendChild(portal);
+      requestAnimationFrame(function () { portal.classList.add('is-on'); });
+      setTimeout(function () {
+        location.hash = '#/porte/' + n;
+        setTimeout(function () { portal.classList.add('is-out'); }, 120);
+        setTimeout(function () { portal.remove(); }, 1300);
+      }, 420);
+    }, 1350);
   }
 
   /* ---------------------------------------------------------------
