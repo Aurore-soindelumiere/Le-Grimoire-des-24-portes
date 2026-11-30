@@ -29,6 +29,15 @@ window.GRIMOIRE_CONFIG = {
   },
 
   /* ---------------------------------------------------------------
+     BOUTIQUE ENCHANTÉE
+     Avant cette date (heure de Paris), la boutique affiche
+     « ouverture prochaine » avec un compte à rebours.
+     --------------------------------------------------------------- */
+  shop: {
+    openDate: '2026-12-01T00:00'
+  },
+
+  /* ---------------------------------------------------------------
      TON IDENTITÉ (tout est facultatif : un champ vide est masqué)
      --------------------------------------------------------------- */
   brand: {
@@ -174,7 +183,9 @@ window.GRIMOIRE_CONFIG = {
       bookLabel: 'Ouvrir mon Grimoire de mon foyer',
       promoCode: '',
       promoText: '',
-      // Date et heure de lancement (heure de Paris), format AAAA-MM-JJTHH:MM
+      // Date et heure de lancement (heure de Paris), format AAAA-MM-JJTHH:MM.
+      // L'espace ne s'ouvre qu'une fois cette date passée ET le lien d'achat
+      // (bookUrl) renseigné. Sans lien, il reste en mode « bientôt ».
       launchDate: '2026-12-12T00:00',
       // Indices affichés avant le lancement (modifiables à volonté)
       hints: [

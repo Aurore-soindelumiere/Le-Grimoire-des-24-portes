@@ -434,7 +434,34 @@
     { key: 'alchimie', icon: 16 },
     { key: 'defunt', icon: 11 }
   ];
+  function shopOpen() {
+    var d = G.time.parseLocal((G.C.shop || {}).openDate);
+    return !d || G.time.now() >= d || G.preview.unlockAll;
+  }
+  G.shopOpen = shopOpen;
+  var sTimer = null;
   G.views.boutique = function (main) {
+    clearInterval(sTimer);
+    if (!shopOpen()) {
+      var od = G.time.parseLocal(G.C.shop.openDate);
+      main.innerHTML = '<section class="page">' +
+        '<header class="cal-head"><p class="kicker">Cabinet de curiosités</p><h1 class="display">La boutique enchantée</h1>' + G.art.divider() + '</header>' +
+        G.scene('<div class="shop-closed">' +
+        '<div class="shop-closed__sign" aria-hidden="true">' + G.art.icon(17, 'float') + '</div>' +
+        '<h2 class="scene__title">Fermée pour quelques heures encore</h2>' +
+        '<p>Les étagères se garnissent, les rubans se nouent. La boutique ouvre ses portes en même temps que la première porte du grimoire.</p>' +
+        '<div class="countdown"><p class="kicker">Ouverture dans</p><div class="cd" id="scd"></div><p class="small muted">Le ' + G.fmtDate(od) + ' à minuit, heure de Paris.</p></div>' +
+        '</div>', { cls: 'scene--shop' }) +
+        '</section>';
+      var el = G.$('#scd', main);
+      var tick = function () {
+        var c = G.time.countdown(od);
+        if (c.ms <= 0) { clearInterval(sTimer); G.views.boutique(main); return; }
+        el.innerHTML = cdHTML(c);
+      };
+      tick(); sTimer = setInterval(tick, 1000);
+      return;
+    }
     var cards = SHOP.map(function (s) {
       var o = G.C.offers[s.key];
       if (!o) return '';
@@ -442,12 +469,13 @@
       var feats = (o.features || []).filter(Boolean);
       var btns = G.offerButtons(o);
       var foyerSoon = s.key === 'foyer' && !foyerLaunched();
+      var soonTxt = G.foyerDatePassed() ? 'Les dernières pages s’écrivent encore : il arrive très bientôt.' : 'Lancement le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Les indices t’attendent dans l’espace dédié.';
       return '<article class="product' + (s.feat ? ' product--feat' : '') + '">' +
         '<div class="product__art" aria-hidden="true">' + G.art.icon(s.icon) + '</div>' +
         '<div class="product__body">' +
         (o.badge ? '<p class="kicker">' + esc(o.badge) + '</p>' : '') +
         '<h2>' + esc(o.name) + '</h2>' +
-        (foyerSoon ? '<p class="offer__short">Lancement le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Les indices t’attendent dans l’espace dédié.</p>' :
+        (foyerSoon ? '<p class="offer__short">' + soonTxt + '</p>' :
           (o.short ? '<p class="offer__short">' + esc(o.short) + '</p>' : placeholder('offers.' + s.key + '.short')) +
           (o.description ? G.paras(o.description) : placeholder('offers.' + s.key + '.description')) +
           (feats.length ? '<ul class="feats">' + feats.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : placeholder('offers.' + s.key + '.features')) +
@@ -467,11 +495,20 @@
   /* ---------------------------------------------------------------
      LE GRIMOIRE DE MON FOYER
      --------------------------------------------------------------- */
-  function foyerLaunched() {
+  function foyerDatePassed() {
     var d = G.time.parseLocal(G.C.offers.foyer.launchDate);
     return !d || G.time.now() >= d || G.preview.unlockAll;
   }
+  /* L'espace ne s'ouvre que si la date est passée ET qu'un lien d'achat existe */
+  function foyerLaunched() { return foyerDatePassed() && G.hasUrl(G.C.offers.foyer.bookUrl); }
   G.foyerLaunched = foyerLaunched;
+  G.foyerDatePassed = foyerDatePassed;
+  /* fin de phrase selon l'état du lancement */
+  G.foyerWhen = function () {
+    if (foyerLaunched()) return 'qui vient d’ouvrir ses pages.';
+    if (foyerDatePassed()) return 'qui ouvrira ses pages très bientôt. Garde l’œil ouvert…';
+    return 'qui ouvrira ses pages le ' + G.fmtDate(G.time.parseLocal(G.C.offers.foyer.launchDate)) + '. Garde l’œil ouvert…';
+  };
   var fTimer = null;
 
   G.foyerPresentation = function () {
@@ -503,10 +540,12 @@
       }).join('');
       main.innerHTML = '<section class="page">' + top +
         '<div class="foyer-book" aria-hidden="true">' + G.closedBook() + '</div>' +
-        '<div class="countdown"><p class="kicker">Ouverture dans</p><div class="cd" id="fcd"></div><p class="small muted">Le ' + G.fmtDate(launch) + ', heure de Paris.</p></div>' +
+        (foyerDatePassed() ? '<div class="countdown"><p class="lead">Les dernières pages de ce grimoire s’écrivent encore. Reviens très vite : c’est ici qu’il s’ouvrira.</p></div>' :
+        '<div class="countdown"><p class="kicker">Ouverture dans</p><div class="cd" id="fcd"></div><p class="small muted">Le ' + G.fmtDate(launch) + ', heure de Paris.</p></div>') +
         '<div class="sheet"><h2 class="center">Les indices</h2><p class="center muted">Je ne peux pas encore tout te dire… mais je peux te laisser quelques miettes.</p><ol class="hints">' + unlockedHints + '</ol></div>' +
         '</section>';
       var el = G.$('#fcd', main);
+      if (!el) return;
       var tick = function () {
         var c = G.time.countdown(launch);
         if (c.ms <= 0) { clearInterval(fTimer); G.views.foyer(main); return; }
@@ -520,7 +559,7 @@
       '<div class="sheet">' + G.foyerPresentation() + '</div>' +
       '</section>';
   };
-  G.stopFoyer = function () { clearInterval(fTimer); };
+  G.stopFoyer = function () { clearInterval(fTimer); clearInterval(sTimer); };
 
   /* Livres illustrés */
   G.closedBook = function () {

@@ -136,7 +136,7 @@
             end.innerHTML = '';
             G.addBlock(end,
               '<div class="sheet sheet--quiet"><p class="small">Ces correspondances viennent des traditions populaires et du folklore. Elles sont symboliques : elles ne remplacent aucun conseil médical, et rien ici n’est à ingérer en dehors d’un usage culinaire habituel.</p></div>' +
-              G.offer('foyer', 'Ces petites magies de cuisine, c’est tout l’esprit d’un projet qui me tient à cœur : <b>' + esc(o.name) + '</b>, ' + (launched ? 'qui vient d’ouvrir ses pages.' : 'qui ouvrira ses pages le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Garde l’œil ouvert…'), { icon: 12, kicker: launched ? 'Nouveau' : 'Bientôt' }), '', true);
+              G.offer('foyer', 'Ces petites magies de cuisine, c’est tout l’esprit d’un projet qui me tient à cœur : <b>' + esc(o.name) + '</b>, ' + G.foyerWhen(), { icon: 12, kicker: launched ? 'Nouveau' : 'Bientôt' }), '', true);
             api.award();
           }
         });
@@ -248,7 +248,7 @@
           G.addBlock(res, '<div class="sheet">' +
             '<p class="center">' + G.hi() + 'le secret que je gardais depuis des semaines, le voici.</p>' +
             (launched ? G.foyerPresentation() :
-              '<div class="center"><h2>' + esc(o.name) + '</h2><p>Il ouvre officiellement ses pages le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Encore un tout petit peu de patience…</p><a class="btn btn--gold" href="#/foyer">Voir le compte à rebours</a></div>') +
+              '<div class="center"><h2>' + esc(o.name) + '</h2><p>' + (G.foyerDatePassed() ? 'Ses dernières pages s’écrivent encore : il ouvrira très bientôt. Encore un tout petit peu de patience…' : 'Il ouvre officiellement ses pages le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Encore un tout petit peu de patience…') + '</p><a class="btn btn--gold" href="#/foyer">Voir l’espace dédié</a></div>') +
             '</div>');
           api.award();
         }, G.motionOK() ? 2700 : 0);
