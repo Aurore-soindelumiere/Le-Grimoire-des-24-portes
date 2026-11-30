@@ -5,7 +5,7 @@
    de suite) ; sans réseau, on sert la copie gardée en cache.
    Change CACHE si tu veux forcer un grand ménage du cache.
    ===================================================================== */
-var CACHE = 'grimoire24-v5';
+var CACHE = 'grimoire24-v6';
 var CORE = [
   './', 'index.html', 'config.js', 'manifest.webmanifest', 'favicon.svg',
   'css/animations.css', 'css/style.css', 'css/illustrations.css', 'css/theme.css', 'js/ornaments.js', 'assets/illustre/couverture.webp',
