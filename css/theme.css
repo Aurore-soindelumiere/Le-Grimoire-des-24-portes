@@ -425,3 +425,19 @@ body.in-intro #ambient { z-index: 95; }
 .portal.is-on { opacity: 1; }
 .portal.is-out { opacity: 0; transition: opacity 1.1s ease; }
 .rm .portal { display: none; }
+
+/* =================================================================
+   EN-TÊTE DES PORTES : la porte du calendrier s'ouvre sur le trésor
+   ================================================================= */
+.day-door { position: relative; width: 118px; margin: 0 auto 14px; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .55)); }
+@media (min-width: 640px) { .day-door { width: 138px; } }
+.day-door__base, .day-door__leaf { position: absolute; background-image: var(--board); background-repeat: no-repeat; }
+.day-door__base { inset: 0; border-radius: 14px; box-shadow: 0 0 0 1px rgba(226, 184, 122, .55); }
+.day-door__hole { position: absolute; perspective: 360px; }
+.day-door__inside, .day-door__leaf { position: absolute; inset: 0; border-radius: 50% 50% 5% 5% / 30% 30% 3% 3%; }
+.day-door__inside { overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #fff7df 0, #ffd58f 24%, #c27a32 60%, #4a2410 100%); box-shadow: inset 0 0 12px rgba(60, 25, 5, .8); }
+.day-door__treasure { position: relative; width: 78%; height: auto; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(255, 230, 170, .9), 0 0 16px rgba(255, 220, 150, .95); animation: float 3s ease-in-out 1.4s infinite; }
+.day-door__leaf { transform-origin: 0 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; animation: g-dayopen 1.6s cubic-bezier(.5, .05, .25, 1) .35s both; }
+@keyframes g-dayopen { from { transform: rotateY(0); box-shadow: none; } to { transform: rotateY(-74deg); box-shadow: 8px 0 12px rgba(0, 0, 0, .4); } }
+.day-door__glow { position: absolute; left: 50%; top: 52%; width: 170%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; background: radial-gradient(circle, rgba(255, 214, 140, .45), transparent 62%); animation: g-candle 3s ease-in-out infinite; }
+.rm .day-door__leaf { animation: none; transform: rotateY(-74deg); }

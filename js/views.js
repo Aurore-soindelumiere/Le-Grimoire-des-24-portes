@@ -230,6 +230,23 @@
     }
     return '<p class="today-ribbon"><button type="button" class="today-ribbon__in" data-today="' + today + '">Aujourd’hui · porte n° ' + today + ' <b>Ouvrir</b></button></p>';
   }
+  /* En tête de chaque porte : la vraie porte du calendrier, qui s'ouvre sur le trésor */
+  function dayDoor(n) {
+    var r = BOARD.doors[n - 1], bw = BOARD.w, bh = BOARD.h;
+    var pad = 16, padTop = 20, padBot = 10;
+    var f = [Math.max(0, r[0] - pad), Math.max(0, r[1] - padTop), Math.min(bw, r[2] + pad), Math.min(bh, r[3] + padBot)];
+    var fw = f[2] - f[0], fh = f[3] - f[1], w = r[2] - r[0], h = r[3] - r[1];
+    function crop(x, y, cw, ch) {
+      return 'background-size:' + (bw / cw * 100).toFixed(2) + '% ' + (bh / ch * 100).toFixed(2) + '%;background-position:' + (x / (bw - cw) * 100).toFixed(3) + '% ' + (y / (bh - ch) * 100).toFixed(3) + '%';
+    }
+    var inner = 'left:' + ((r[0] - f[0]) / fw * 100).toFixed(2) + '%;top:' + ((r[1] - f[1]) / fh * 100).toFixed(2) + '%;width:' + (w / fw * 100).toFixed(2) + '%;height:' + (h / fh * 100).toFixed(2) + '%';
+    return '<div class="day-door" aria-hidden="true" style="--board:url(' + G.art.abs('assets/illustre/calendrier-1800.webp') + ');aspect-ratio:' + fw + ' / ' + fh + '">' +
+      '<span class="day-door__base" style="' + crop(f[0], f[1], fw, fh) + '"></span>' +
+      '<span class="day-door__hole" style="' + inner + '">' +
+      '<span class="day-door__inside"><span class="door__light"></span>' + G.art.treasurePic(n, 'day-door__treasure') + '</span>' +
+      '<span class="day-door__leaf" style="' + crop(r[0], r[1], w, h) + '"></span>' +
+      '</span><span class="day-door__glow"></span></div>';
+  }
   function openDoor(n, btn) {
     var li = btn.parentNode;
     if (!G.time.isOpen(n)) {
@@ -291,7 +308,7 @@
     main.innerHTML =
       '<article class="page day day--' + n + '" style="--decor:url(' + G.art.decor(DECOR[n - 1]) + ')">' +
       '<header class="day-head">' +
-      '<div class="day-head__seal" aria-hidden="true">' + G.art.treasurePic(n) + '</div>' +
+      dayDoor(n) +
       '<p class="kicker">Porte n° ' + n + ' · ' + G.time.doorLabel(n) + '</p>' +
       '<h1>' + esc(G.DAYS[n - 1]) + '</h1>' +
       (day && day.hook ? '<p class="lead">' + day.hook + '</p>' : '') +
