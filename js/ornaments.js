@@ -102,7 +102,7 @@
       var r = document.documentElement.style;
       r.setProperty('--garland', garlandTile());
       r.setProperty('--noise', uri('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .28  0 0 0 0 .16  0 0 0 .11 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>'));
-      r.setProperty('--snowcap', uri('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="26" viewBox="0 0 120 26"><path d="M0 26V14C6 8 12 12 18 9S30 4 36 10 46 13 54 8 66 5 72 11 84 12 90 7 104 6 110 11 118 10 120 9V26Z" fill="#fffdf8"/><path d="M0 18C10 15 20 19 30 16S50 13 60 17 80 19 92 15 112 14 120 16" fill="none" stroke="#e3e8ef" stroke-width="1.2" opacity=".8"/></svg>'));
+      r.setProperty('--snowcap', uri('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="26" viewBox="0 0 120 26"><path d="M0 26V11C6 7 12 12 18 9S30 4 36 10 46 13 54 8 66 5 72 11 84 12 90 7 104 6 112 12 120 11V26Z" fill="#fffdf8"/><path d="M0 17C10 15 20 19 30 16S50 13 60 17 80 19 92 15 112 15 120 17" fill="none" stroke="#e3e8ef" stroke-width="1.2" opacity=".8"/></svg>'));
       r.setProperty('--c-tl', corner(0));
       r.setProperty('--c-tr', corner(90));
       r.setProperty('--c-br', corner(180));

@@ -316,3 +316,21 @@ body.in-intro #ambient { z-index: 95; }
 @media (min-width: 600px) { .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .facade .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 640px) { .facade .doors { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Téléphone : les portes apparaissent dès l'arrivée */
+@media (max-width: 639px) {
+  .calendar.page { padding-top: 38px; }
+  .calendar .cal-head { margin-bottom: 0; }
+  .calendar .cal-head .kicker { margin-bottom: .3em; }
+  .calendar .display { font-size: 2.7rem; margin-bottom: 0; }
+  .calendar .laurel { margin: 4px auto 8px; width: 200px; }
+  .calendar .greet { font-size: 1.15rem; margin-bottom: 0; }
+  .calendar .cal-head .lead { font-size: 1.08rem; margin-bottom: 0; }
+  .calendar .progress { margin-top: 10px; }
+  .calendar .progress__txt { font-size: .8rem; margin-top: 4px; }
+  .calendar .countdown { margin: 10px auto 0; }
+  .calendar .cd span { min-width: 58px; padding: 7px 4px 6px; }
+  .calendar .cd b { font-size: 1.6rem; }
+  .facade { margin-top: 40px; }
+}
+@media (max-width: 370px) { .topbar__title { font-size: 1rem; } .topbar__link { font-size: .6rem; letter-spacing: .08em; } }
