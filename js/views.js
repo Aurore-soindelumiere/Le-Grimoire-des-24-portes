@@ -22,7 +22,7 @@
   G.scene = function (inner, opts) {
     opts = opts || {};
     return '<div class="scene ' + (opts.cls || '') + '"' + (opts.style ? ' style="' + opts.style + '"' : '') + '>' +
-      '<div class="scene__light" aria-hidden="true"></div>' + G.dust(opts.dust || 12) +
+      '<div class="scene__decor" aria-hidden="true"></div><div class="scene__light" aria-hidden="true"></div>' + G.dust(opts.dust || 12) +
       '<div class="scene__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
       '<div class="scene__body">' + inner + '</div></div>';
   };
@@ -52,7 +52,7 @@
     var price = key === 'foyer' ? foyerPrice(o) : (o.price ? '<span class="offer__price">' + esc(o.price) + '</span>' : '');
     var btns = G.offerButtons(o);
     return '<aside class="offer appear">' +
-      '<div class="offer__seal" aria-hidden="true">' + G.art.icon(opts.icon || 12) + '</div>' +
+      (key === 'coffret' ? '<div class="offer__visual"><img src="assets/illustre/offres/coffret.webp" width="397" height="209" alt="Le Coffret de lumière" loading="lazy"></div>' : '<div class="offer__seal" aria-hidden="true">' + G.art.treasurePic(opts.icon || 12) + '</div>') +
       '<p class="kicker">' + esc(opts.kicker || 'Pour aller plus loin') + '</p>' +
       '<h3 class="offer__name">' + esc(o.name) + (o.badge ? ' <small>' + esc(o.badge) + '</small>' : '') + '</h3>' +
       (intro ? '<p>' + intro + '</p>' : '') +
@@ -111,11 +111,12 @@
       var done = G.treasure.has(n);
       var state = !open ? 'locked' : done ? 'explored' : 'available';
       var label = 'Porte ' + n + ' : ' + G.DAYS[n - 1] + (state === 'locked' ? ' — s’ouvre le ' + G.time.doorLabel(n) : state === 'explored' ? ' — explorée' : ' — disponible');
-      doors += '<li class="door door--' + state + ' door--' + G.art.doorShape(n) + (n === today ? ' door--today' : '') + '" style="--i:' + n + '">' +
+      doors += '<li class="door door--' + state + (n === today ? ' door--today' : '') + '" style="--i:' + n + '">' +
         '<button type="button" class="door__btn" data-door="' + n + '" aria-label="' + esc(label) + '">' +
-        '<span class="door__stage">' +
-        '<span class="door__inside" aria-hidden="true"><span class="door__light"></span>' + G.art.icon(n, 'door__treasure') + '</span>' +
-        '<span class="grimoire-door door__leaf' + (state === 'explored' ? ' open' : '') + (n === today && state !== 'explored' ? ' glow' : '') + '">' + G.art.door(n) + '</span>' +
+        '<span class="door__frame">' +
+        '<span class="door__base">' + G.art.doorPic(n) + '</span>' +
+        '<span class="door__inside" aria-hidden="true"><span class="door__light"></span>' + G.art.treasurePic(n, 'door__treasure') + '</span>' +
+        '<span class="door__leaf" aria-hidden="true">' + G.art.doorPic(n) + '</span>' +
         (state === 'locked' ? '<span class="door__seal" aria-hidden="true">' + G.art.nav.lock + '</span>' : '') +
         '</span>' +
         '<span class="door__tag">' + (state === 'locked' ? G.time.doorLabel(n) : state === 'explored' ? 'Explorée' : n === today ? 'Aujourd’hui' : 'À ouvrir') + '</span>' +
@@ -136,7 +137,12 @@
       (open && open < 24 ? ' · ' + open + ' porte' + (open > 1 ? 's' : '') + ' ouverte' + (open > 1 ? 's' : '') : '') + '</p>' +
       '</div>' +
       '</header>' +
-      '<div class="cabinet">' + G.dust(18) + '<ol class="doors">' + doors + '</ol></div>' +
+      '<div class="facade">' +
+      '<div class="facade__garland" aria-hidden="true"></div>' +
+      (G.orn ? G.orn.lantern('facade__lantern facade__lantern--l') + G.orn.lantern('facade__lantern facade__lantern--r') : '') +
+      '<div class="facade__crest" aria-hidden="true"><svg viewBox="0 0 120 60"><defs><linearGradient id="fcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7B8"/><stop offset=".5" stop-color="#D9B47E"/><stop offset="1" stop-color="#9C6A3A"/></linearGradient></defs><path d="M60 4l5 18 18 5-18 5-5 18-5-18-18-5 18-5Z" fill="url(#fcg)"/><path d="M60 14l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="#FFF6DD" opacity=".7"/><path d="M8 40c20 0 30-8 42-14M112 40c-20 0-30-8-42-14" fill="none" stroke="url(#fcg)" stroke-width="1.4"/></svg></div>' +
+      '<ol class="doors">' + doors + '</ol>' +
+      '</div>' +
       '<p class="small muted center cal-foot">Tu arrives en cours de route ? Les portes des jours précédents restent ouvertes : tu peux rattraper ton retard à ton rythme.</p>' +
       '<div data-install-slot></div>' +
       '</section>';
@@ -177,9 +183,7 @@
     }
     if (!G.motionOK()) { location.hash = '#/porte/' + n; return; }
     li.classList.add('is-opening');
-    var leaf = btn.querySelector('.grimoire-door');
-    leaf.classList.remove('glow');
-    leaf.classList.add('open');
+    li.classList.remove('door--today');
     G.fx.burstAt(btn, { count: 26, radius: 100 });
     setTimeout(function () { location.hash = '#/porte/' + n; }, 950);
   }
@@ -187,6 +191,9 @@
   /* ---------------------------------------------------------------
      UNE PORTE
      --------------------------------------------------------------- */
+  /* décor d'ambiance de chaque porte (planche) */
+  var DECOR = ['bureau', 'potions', 'foret', 'bureau', 'cheminee', 'bureau', 'cheminee', 'bureau', 'cheminee', 'potions', 'foret', 'cheminee',
+    'potions', 'cheminee', 'potions', 'foret', 'cheminee', 'bureau', 'potions', 'foret', 'foret', 'foret', 'bureau', 'cheminee'];
   G.views.porte = function (main, n) {
     if (!(n >= 1 && n <= 24)) { location.hash = '#/portes'; return; }
     if (!G.time.isOpen(n)) {
@@ -203,13 +210,13 @@
     var prev = n > 1 ? '<a class="btn btn--text" href="#/porte/' + (n - 1) + '">← Porte ' + (n - 1) + '</a>' : '<span></span>';
     var next = n < 24 && G.time.isOpen(n + 1) ? '<a class="btn btn--text" href="#/porte/' + (n + 1) + '">Porte ' + (n + 1) + ' →</a>' : '<span></span>';
     main.innerHTML =
-      '<article class="page day day--' + n + '">' +
+      '<article class="page day day--' + n + '" style="--decor:url(' + G.art.decor(DECOR[n - 1]) + ')">' +
       '<header class="day-head">' +
-      '<div class="day-head__seal" aria-hidden="true">' + G.art.icon(n) + '</div>' +
+      '<div class="day-head__seal" aria-hidden="true">' + G.art.treasurePic(n) + '</div>' +
       '<p class="kicker">Porte n° ' + n + ' · ' + G.time.doorLabel(n) + '</p>' +
       '<h1>' + esc(G.DAYS[n - 1]) + '</h1>' +
       (day && day.hook ? '<p class="lead">' + day.hook + '</p>' : '') +
-      (has ? '<p class="got"><span>' + G.art.icon(n) + '</span>Trésor déjà obtenu : ' + esc(G.TREASURES[n - 1].name) + '. Tu peux rejouer autant que tu veux.</p>' : '') +
+      (has ? '<p class="got"><span>' + G.art.treasurePic(n) + '</span>Trésor déjà obtenu : ' + esc(G.TREASURES[n - 1].name) + '. Tu peux rejouer autant que tu veux.</p>' : '') +
       '</header>' +
       '<section class="stage" id="stage"></section>' +
       '<nav class="day-nav" aria-label="Portes voisines">' + prev + '<a class="btn btn--ghost" href="#/portes">Les 24 portes</a>' + next + '</nav>' +
@@ -248,7 +255,7 @@
     for (var n = 1; n <= 24; n++) {
       var has = G.treasure.has(n);
       items += '<li><button type="button" class="slot ' + (has ? 'slot--on' : 'slot--off') + '" data-t="' + n + '" aria-label="' + (has ? esc(G.TREASURES[n - 1].name) : 'Emplacement ' + n + ', trésor non découvert') + '">' +
-        '<span class="slot__ico">' + G.art.icon(n) + '</span>' +
+        '<span class="slot__ico">' + G.art.treasurePic(n) + '</span>' +
         '<span class="slot__n">' + n + '</span>' +
         '</button></li>';
     }
@@ -268,7 +275,7 @@
           var t = G.TREASURES[n - 1];
           G.modal({
             title: esc(t.name), className: 'modal--treasure',
-            html: '<div class="tmodal__ico">' + G.art.icon(n) + '</div><p>' + esc(t.meaning) + '</p>' +
+            html: '<div class="tmodal__ico">' + G.art.treasurePic(n) + '</div><p>' + esc(t.meaning) + '</p>' +
               '<p class="small muted">Obtenu le ' + G.fmtDate(G.store.state.treasures[n]) + ' derrière la porte n° ' + n + ' : « ' + esc(G.DAYS[n - 1]) + ' ».</p>',
             actions: [{ label: 'Revoir la porte ' + n, onClick: function () { location.hash = '#/porte/' + n; } }, { label: 'Fermer', primary: true }]
           });
@@ -471,7 +478,7 @@
       var foyerSoon = s.key === 'foyer' && !foyerLaunched();
       var soonTxt = G.foyerDatePassed() ? 'Les dernières pages s’écrivent encore : il arrive très bientôt.' : 'Lancement le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Les indices t’attendent dans l’espace dédié.';
       return '<article class="product' + (s.feat ? ' product--feat' : '') + '">' +
-        '<div class="product__art" aria-hidden="true">' + G.art.icon(s.icon) + '</div>' +
+        (s.key === 'coffret' ? '<div class="product__visual"><img src="assets/illustre/offres/coffret.webp" width="397" height="209" alt="Le Coffret de lumière" loading="lazy"></div>' : '<div class="product__art" aria-hidden="true">' + G.art.treasurePic(s.icon) + '</div>') +
         '<div class="product__body">' +
         (o.badge ? '<p class="kicker">' + esc(o.badge) + '</p>' : '') +
         '<h2>' + esc(o.name) + '</h2>' +

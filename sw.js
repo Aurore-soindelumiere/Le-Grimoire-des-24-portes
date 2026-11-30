@@ -5,15 +5,17 @@
    de suite) ; sans réseau, on sert la copie gardée en cache.
    Change CACHE si tu veux forcer un grand ménage du cache.
    ===================================================================== */
-var CACHE = 'grimoire24-v2';
+var CACHE = 'grimoire24-v3';
 var CORE = [
   './', 'index.html', 'config.js', 'manifest.webmanifest', 'favicon.svg',
-  'css/animations.css', 'css/style.css',
+  'css/animations.css', 'css/style.css', 'css/illustrations.css', 'css/theme.css', 'js/ornaments.js', 'assets/illustre/couverture.webp',
   'js/core.js', 'js/art.js', 'js/cards.js', 'js/views.js', 'js/days-1.js', 'js/days-2.js', 'js/days-3.js', 'js/app.js',
   'assets/ornement.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 ['01-cle', '02-cristal', '03-oracle', '04-boussole', '05-bougie', '06-plume', '07-ruban', '08-enveloppe', '09-allumette', '10-romarin', '11-etoile', '12-grimoire', '13-sphere', '14-piece', '15-fiole', '16-papillon', '17-coffre', '18-parchemin', '19-lune', '20-oeil', '21-soleil', '22-porte', '23-sablier', '24-coeur'].forEach(function (n) {
   CORE.push('assets/portes/' + n + '.svg', 'assets/objets/' + n + '.svg');
+  var k = n.slice(0, 2);
+  CORE.push('assets/illustre/portes/porte-' + k + '.webp', 'assets/illustre/tresors/tresor-' + k + '.webp');
 });
 
 self.addEventListener('install', function (e) {

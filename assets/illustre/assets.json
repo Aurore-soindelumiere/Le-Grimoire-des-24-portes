@@ -1,0 +1,287 @@
+{
+  "portes/porte-01": {
+    "src": "portes/porte-01.webp",
+    "width": 124,
+    "height": 191
+  },
+  "portes/porte-02": {
+    "src": "portes/porte-02.webp",
+    "width": 112,
+    "height": 191
+  },
+  "portes/porte-03": {
+    "src": "portes/porte-03.webp",
+    "width": 112,
+    "height": 191
+  },
+  "portes/porte-04": {
+    "src": "portes/porte-04.webp",
+    "width": 112,
+    "height": 191
+  },
+  "portes/porte-05": {
+    "src": "portes/porte-05.webp",
+    "width": 117,
+    "height": 191
+  },
+  "portes/porte-06": {
+    "src": "portes/porte-06.webp",
+    "width": 128,
+    "height": 191
+  },
+  "portes/porte-07": {
+    "src": "portes/porte-07.webp",
+    "width": 124,
+    "height": 162
+  },
+  "portes/porte-08": {
+    "src": "portes/porte-08.webp",
+    "width": 112,
+    "height": 162
+  },
+  "portes/porte-09": {
+    "src": "portes/porte-09.webp",
+    "width": 112,
+    "height": 162
+  },
+  "portes/porte-10": {
+    "src": "portes/porte-10.webp",
+    "width": 112,
+    "height": 162
+  },
+  "portes/porte-11": {
+    "src": "portes/porte-11.webp",
+    "width": 117,
+    "height": 162
+  },
+  "portes/porte-12": {
+    "src": "portes/porte-12.webp",
+    "width": 128,
+    "height": 162
+  },
+  "portes/porte-13": {
+    "src": "portes/porte-13.webp",
+    "width": 124,
+    "height": 170
+  },
+  "portes/porte-14": {
+    "src": "portes/porte-14.webp",
+    "width": 112,
+    "height": 170
+  },
+  "portes/porte-15": {
+    "src": "portes/porte-15.webp",
+    "width": 112,
+    "height": 170
+  },
+  "portes/porte-16": {
+    "src": "portes/porte-16.webp",
+    "width": 112,
+    "height": 170
+  },
+  "portes/porte-17": {
+    "src": "portes/porte-17.webp",
+    "width": 117,
+    "height": 170
+  },
+  "portes/porte-18": {
+    "src": "portes/porte-18.webp",
+    "width": 128,
+    "height": 170
+  },
+  "portes/porte-19": {
+    "src": "portes/porte-19.webp",
+    "width": 124,
+    "height": 193
+  },
+  "portes/porte-20": {
+    "src": "portes/porte-20.webp",
+    "width": 112,
+    "height": 193
+  },
+  "portes/porte-21": {
+    "src": "portes/porte-21.webp",
+    "width": 112,
+    "height": 193
+  },
+  "portes/porte-22": {
+    "src": "portes/porte-22.webp",
+    "width": 112,
+    "height": 193
+  },
+  "portes/porte-23": {
+    "src": "portes/porte-23.webp",
+    "width": 117,
+    "height": 193
+  },
+  "portes/porte-24": {
+    "src": "portes/porte-24.webp",
+    "width": 128,
+    "height": 193
+  },
+  "tresors/tresor-01": {
+    "src": "tresors/tresor-01.webp",
+    "width": 65,
+    "height": 69
+  },
+  "tresors/tresor-02": {
+    "src": "tresors/tresor-02.webp",
+    "width": 65,
+    "height": 69
+  },
+  "tresors/tresor-03": {
+    "src": "tresors/tresor-03.webp",
+    "width": 65,
+    "height": 69
+  },
+  "tresors/tresor-04": {
+    "src": "tresors/tresor-04.webp",
+    "width": 65,
+    "height": 69
+  },
+  "tresors/tresor-05": {
+    "src": "tresors/tresor-05.webp",
+    "width": 65,
+    "height": 69
+  },
+  "tresors/tresor-06": {
+    "src": "tresors/tresor-06.webp",
+    "width": 65,
+    "height": 69
+  },
+  "tresors/tresor-07": {
+    "src": "tresors/tresor-07.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-08": {
+    "src": "tresors/tresor-08.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-09": {
+    "src": "tresors/tresor-09.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-10": {
+    "src": "tresors/tresor-10.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-11": {
+    "src": "tresors/tresor-11.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-12": {
+    "src": "tresors/tresor-12.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-13": {
+    "src": "tresors/tresor-13.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-14": {
+    "src": "tresors/tresor-14.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-15": {
+    "src": "tresors/tresor-15.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-16": {
+    "src": "tresors/tresor-16.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-17": {
+    "src": "tresors/tresor-17.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-18": {
+    "src": "tresors/tresor-18.webp",
+    "width": 65,
+    "height": 70
+  },
+  "tresors/tresor-19": {
+    "src": "tresors/tresor-19.webp",
+    "width": 65,
+    "height": 73
+  },
+  "tresors/tresor-20": {
+    "src": "tresors/tresor-20.webp",
+    "width": 65,
+    "height": 73
+  },
+  "tresors/tresor-21": {
+    "src": "tresors/tresor-21.webp",
+    "width": 65,
+    "height": 73
+  },
+  "tresors/tresor-22": {
+    "src": "tresors/tresor-22.webp",
+    "width": 65,
+    "height": 73
+  },
+  "tresors/tresor-23": {
+    "src": "tresors/tresor-23.webp",
+    "width": 65,
+    "height": 73
+  },
+  "tresors/tresor-24": {
+    "src": "tresors/tresor-24.webp",
+    "width": 65,
+    "height": 73
+  },
+  "couverture": {
+    "src": "couverture.webp",
+    "width": 424,
+    "height": 760
+  },
+  "offres/coffret": {
+    "src": "offres/coffret.webp",
+    "width": 397,
+    "height": 209
+  },
+  "offres/foyer": {
+    "src": "offres/foyer.webp",
+    "width": 397,
+    "height": 209
+  },
+  "decors/foret": {
+    "src": "decors/foret.webp",
+    "width": 231,
+    "height": 205
+  },
+  "decors/potions": {
+    "src": "decors/potions.webp",
+    "width": 219,
+    "height": 205
+  },
+  "decors/cheminee": {
+    "src": "decors/cheminee.webp",
+    "width": 191,
+    "height": 205
+  },
+  "decors/bureau": {
+    "src": "decors/bureau.webp",
+    "width": 234,
+    "height": 205
+  },
+  "ornements/planche": {
+    "src": "ornements/planche.webp",
+    "width": 400,
+    "height": 257
+  },
+  "ornements/palette": {
+    "src": "ornements/palette.webp",
+    "width": 211,
+    "height": 260
+  }
+}

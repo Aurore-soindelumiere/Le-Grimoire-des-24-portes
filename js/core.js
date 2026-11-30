@@ -342,30 +342,43 @@
      Particules d'ambiance (canvas plein écran, très léger)
      --------------------------------------------------------------- */
   G.ambient = (function () {
-    var cv, ctx, dots = [], raf = null, on = false, w = 0, h = 0, dpr = 1;
+    /* Neige qui tombe doucement + quelques poussières d'or qui montent */
+    var cv, ctx, flakes = [], raf = null, on = false, w = 0, h = 0, dpr = 1, t = 0;
     function resize() {
       if (!cv) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth; h = window.innerHeight;
       cv.width = w * dpr; cv.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.round(Math.min(48, (w * h) / 26000));
-      dots = [];
-      for (var i = 0; i < count; i++) dots.push(make(true));
+      var count = Math.round(Math.min(110, (w * h) / 7000));
+      flakes = [];
+      for (var i = 0; i < count; i++) flakes.push(make(true, i));
     }
-    function make(rand) {
-      return { x: Math.random() * w, y: rand ? Math.random() * h : h + 10, r: 0.4 + Math.random() * 1.5, v: 0.08 + Math.random() * 0.28, a: Math.random() * Math.PI * 2, o: 0.15 + Math.random() * 0.5 };
+    function make(rand, i) {
+      var gold = (i || 0) % 9 === 0;
+      var depth = Math.random();
+      return {
+        gold: gold, x: Math.random() * w, y: rand ? Math.random() * h : (gold ? h + 10 : -10),
+        r: gold ? 0.6 + Math.random() * 1.2 : 0.6 + depth * 2.6,
+        v: gold ? -(0.15 + Math.random() * 0.3) : 0.25 + depth * 0.9,
+        sway: 0.3 + Math.random() * 0.9, ph: Math.random() * 6.28,
+        o: gold ? 0.3 + Math.random() * 0.5 : 0.35 + depth * 0.55
+      };
     }
     function tick() {
+      t += 0.012;
       ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < dots.length; i++) {
-        var d = dots[i];
-        d.y -= d.v; d.a += 0.01; d.x += Math.sin(d.a) * 0.18;
-        if (d.y < -10) dots[i] = d = make(false);
-        var tw = d.o * (0.65 + 0.35 * Math.sin(d.a * 3));
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v; f.x += Math.sin(t * 2 + f.ph) * f.sway * 0.35 + 0.08;
+        if (f.y > h + 12 || f.y < -14 || f.x > w + 12) { flakes[i] = f = make(false, f.gold ? 0 : 1); if (!f.gold) f.x = Math.random() * w; }
         ctx.beginPath();
-        ctx.fillStyle = 'rgba(230,199,154,' + tw.toFixed(3) + ')';
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        if (f.gold) {
+          ctx.fillStyle = 'rgba(246,215,154,' + (f.o * (0.6 + 0.4 * Math.sin(t * 5 + f.ph))).toFixed(3) + ')';
+        } else {
+          ctx.fillStyle = 'rgba(255,252,246,' + f.o.toFixed(3) + ')';
+        }
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
         ctx.fill();
       }
       raf = requestAnimationFrame(tick);
@@ -412,7 +425,7 @@
           '<div class="gain__rays" aria-hidden="true"></div>' +
           '<div class="gain__box" role="dialog" aria-modal="true" aria-labelledby="gain-t">' +
           '<p class="kicker">' + (isNew ? 'Nouveau trésor' : 'Trésor de la porte ' + n) + '</p>' +
-          '<div class="gain__icon">' + G.art.icon(n) + '</div>' +
+          '<div class="gain__icon"><span class="gain__halo"></span>' + G.art.treasurePic(n) + '</div>' +
           '<h2 id="gain-t">' + G.esc(t.name) + '</h2>' +
           '<p class="gain__meaning">' + G.esc(t.meaning) + '</p>' +
           '<button class="btn btn--gold" type="button">' + (isNew ? 'Le ranger dans mon coffre' : 'Fermer') + '</button>' +

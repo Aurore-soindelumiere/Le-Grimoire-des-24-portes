@@ -35,7 +35,22 @@ js/days-3.js        Portes 17 à 24
 js/app.js           Introduction, navigation, démarrage
 ```
 
-### Le pack graphique
+### La direction artistique illustrée (conte de Noël)
+
+L’habillage actuel suit la planche `assets/illustre/direction-artistique` (pack illustré) :
+
+- `assets/illustre/couverture.webp` : la couverture animée de l’ouverture (lanterne qui vacille, étoiles, reflet doré, zoom dans le livre).
+- `assets/illustre/portes/porte-01.webp` … `porte-24.webp` : les portes du calendrier. Chaque porte s’ouvre vraiment : son battant pivote sur ses gonds et dévoile le trésor du jour.
+- `assets/illustre/tresors/tresor-01.webp` … `tresor-24.webp` : les trésors (coffre magique, en-tête de chaque porte, animation de collection, grand coffre final).
+- `assets/illustre/decors/` : les quatre décors (forêt, potions, cheminée, bureau), utilisés flous en fond des scènes pour leur lumière.
+- `assets/illustre/offres/coffret.webp` : le visuel du Coffret de lumière (boutique et offres). Le visuel du Grimoire de mon foyer sera ajouté quand sa page de vente existera.
+- `css/theme.css` : tout l’habillage (façade enneigée, guirlandes de houx, lanternes, parchemins, neige). Les ornements sont dessinés dans `js/ornaments.js`.
+
+Ces images sont des découpes d’une planche : elles sont affichées à leur taille d’origine pour rester nettes. Pour les remplacer, garde exactement les mêmes noms de fichiers.
+
+Trésors renommés pour correspondre aux illustrations : 7 « Le présent au ruban doré », 9 « L’étincelle enchantée », 22 « La seconde clé ».
+
+### Le pack graphique gravé (premier pack)
 
 L’identité visuelle repose sur ton pack : chaque porte du calendrier est l’illustration `assets/portes/NN-….svg` et chaque trésor est l’objet `assets/objets/NN-….svg` du même numéro (porte 1 = clé, porte 2 = cristal… porte 24 = cœur). Les objets apparaissent derrière les portes ouvertes, dans le coffre magique, en tête de chaque porte, dans l’animation de collection et sur les cartes PNG.
 

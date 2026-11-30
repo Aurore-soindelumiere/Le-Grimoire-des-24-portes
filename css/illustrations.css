@@ -1,0 +1,8 @@
+/* Classes opt-in : ne pas remplacer les règles fonctionnelles existantes. */
+.grimoire-door-art {display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 5px 14px #4a302233;transition:transform .35s,filter .35s;}
+.grimoire-door-art:hover {transform:translateY(-3px);filter:brightness(1.06)}
+.grimoire-door-available {filter:drop-shadow(0 0 9px #d9b47e);animation:grimoire-glow 2.8s ease-in-out infinite alternate}
+.grimoire-door-locked {opacity:1;filter:none}
+.grimoire-treasure-art {width:100%;height:auto;border-radius:50%;}
+@keyframes grimoire-glow {to {filter:drop-shadow(0 0 18px #e6c79a)}}
+@media(prefers-reduced-motion:reduce){.grimoire-door-available{animation:none}.grimoire-door-art{transition:none}}

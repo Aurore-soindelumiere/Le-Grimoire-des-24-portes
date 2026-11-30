@@ -45,9 +45,9 @@
     { name: 'La boussole', meaning: 'Pour explorer les territoires de ton âme sans jamais perdre ton nord.' },
     { name: 'La bougie', meaning: 'Elle porte ton intention de décembre. Une toute petite flamme suffit à changer l’ambiance d’une pièce.' },
     { name: 'La plume', meaning: 'Pour les mots qui sont venus te trouver, et pour ceux que tu écriras ensuite.' },
-    { name: 'Le ruban doré', meaning: 'Le ruban des cadeaux qu’on ne peut pas emballer : le temps, le repos, la permission.' },
+    { name: 'Le présent au ruban doré', meaning: 'Le cadeau de ceux qu’on ne peut pas emballer : le temps, le repos, la permission. Son ruban doré se dénoue quand tu en as besoin.' },
     { name: 'L’enveloppe cachetée', meaning: 'Elle protège la question qui tourne dans ta tête, en attendant que tu y voies plus clair.' },
-    { name: 'L’allumette enchantée', meaning: 'Elle a servi à faire partir ce que tu ne voulais plus emporter. Rien n’a été gardé, pas même une cendre.' },
+    { name: 'L’étincelle enchantée', meaning: 'L’étincelle de l’allumette qui a fait partir ce que tu ne voulais plus emporter. Rien n’a été gardé, pas même une cendre : seulement un peu de lumière.' },
     { name: 'La branche de romarin', meaning: 'Clarté, mémoire, protection : la magie toute simple qui dort dans ta cuisine.' },
     { name: 'L’étoile', meaning: 'Pour les personnes qui nous manquent et qui continuent de briller, autrement.' },
     { name: 'Le mini-grimoire', meaning: 'Le secret enfin révélé. Un petit livre pour toute une maison.' },
@@ -60,13 +60,15 @@
     { name: 'La lune', meaning: 'Ta part de sorcière du quotidien, celle qui fait de la magie avec trois fois rien.' },
     { name: 'L’œil doré', meaning: 'Ton langage intuitif, à explorer avec curiosité et à vérifier avec discernement.' },
     { name: 'Le soleil', meaning: 'Le retour de la lumière, au cœur même de l’hiver. Les jours rallongent, et toi aussi tu peux t’étirer.' },
-    { name: 'La porte de demain', meaning: 'La seconde clé de ton grimoire, qui a pris la forme d’une porte : celle qui ouvre 2027. La première clé ouvrait ton mois, celle-ci ouvre ton année.' },
+    { name: 'La seconde clé', meaning: 'Celle qui ouvre 2027. La première clé ouvrait ton mois, celle-ci ouvre ton année.' },
     { name: 'Le sablier', meaning: 'Il veille sur ta lettre à ton futur moi. Le temps fera le reste.' },
     { name: 'Le cœur doré', meaning: 'Le trésor final : tout ce que tu as semé derrière ces 24 portes.' }
   ];
 
   var FILES = ['01-cle', '02-cristal', '03-oracle', '04-boussole', '05-bougie', '06-plume', '07-ruban', '08-enveloppe', '09-allumette', '10-romarin', '11-etoile', '12-grimoire', '13-sphere', '14-piece', '15-fiole', '16-papillon', '17-coffre', '18-parchemin', '19-lune', '20-oeil', '21-soleil', '22-porte', '23-sablier', '24-coeur'];
   var SHAPES = ['ogive', 'rect', 'arche'];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var DOOR_SIZES = [[124, 191], [112, 191], [112, 191], [112, 191], [117, 191], [128, 191], [124, 162], [112, 162], [112, 162], [112, 162], [117, 162], [128, 162], [124, 170], [112, 170], [112, 170], [112, 170], [117, 170], [128, 170], [124, 193], [112, 193], [112, 193], [112, 193], [117, 193], [128, 193]];
 
   function star4(cx, cy, r, fill) {
     var k = r * 0.22;
@@ -95,6 +97,16 @@
     divider: function () {
       return '<span class="divider" aria-hidden="true"><i></i><span class="divider__orn"><img src="assets/ornement.svg" alt=""></span><i></i></span>';
     },
+    /* --- Pack illustré (planche de direction artistique) --- */
+    doorPic: function (n) {
+      var s = DOOR_SIZES[n - 1];
+      return '<img class="door__pic" src="assets/illustre/portes/porte-' + pad(n) + '.webp" width="' + s[0] + '" height="' + s[1] + '" alt="" draggable="false" decoding="async">';
+    },
+    treasurePic: function (n, cls) {
+      return '<img class="tpic ' + (cls || '') + '" src="assets/illustre/tresors/tresor-' + pad(n) + '.webp" width="65" height="69" alt="" draggable="false" decoding="async">';
+    },
+    decor: function (name) { return new URL('assets/illustre/decors/' + name + '.webp', location.href).href; },
+    abs: function (path) { return new URL(path, location.href).href; },
     nav: {
       door: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9a6 6 0 0 1 12 0v12M4 21h16M14.5 14.5h.01"/></svg>',
       chest: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v9H3zM3 11V8.5A3.5 3.5 0 0 1 6.5 5h11A3.5 3.5 0 0 1 21 8.5V11M10.5 11v3h3v-3"/></svg>',

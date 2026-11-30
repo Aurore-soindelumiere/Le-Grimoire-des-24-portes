@@ -517,7 +517,7 @@
         for (var n = 1; n <= 24; n++) {
           var has = G.treasure.has(n) || n === 24;
           var a = (n - 1) / 24 * Math.PI * 2 - Math.PI / 2;
-          html += '<span class="orb' + (has ? '' : ' orb--ghost') + '" style="--x:' + (Math.cos(a) * 100).toFixed(1) + ';--y:' + (Math.sin(a) * 100).toFixed(1) + ';--d:' + (n * 60) + 'ms">' + G.art.icon(n) + '</span>';
+          html += '<span class="orb' + (has ? '' : ' orb--ghost') + '" style="--x:' + (Math.cos(a) * 100).toFixed(1) + ';--y:' + (Math.sin(a) * 100).toFixed(1) + ';--d:' + (n * 60) + 'ms">' + G.art.treasurePic(n) + '</span>';
         }
         orbit.innerHTML = html;
         setTimeout(function () { reveal(); }, G.motionOK() ? 2400 : 0);
@@ -547,7 +547,7 @@
           : (G.preview.active ? '<p class="todo">Emplacement de l’offre finale : à activer dans config.js (finalOffer).</p>' : '');
         var blk = G.addBlock(out,
           '<div class="sheet result center"><p class="kicker">' + count + ' trésor' + (count > 1 ? 's' : '') + ' sur 24</p><h2>Ton coffre de lumière</h2>' +
-          '<div class="final-grid">' + Array.apply(null, Array(24)).map(function (_, i) { var n = i + 1, has = G.treasure.has(n) || n === 24; return '<span class="' + (has ? '' : 'ghost') + '" title="' + esc(G.TREASURES[i].name) + '">' + G.art.icon(n) + '</span>'; }).join('') + '</div>' +
+          '<div class="final-grid">' + Array.apply(null, Array(24)).map(function (_, i) { var n = i + 1, has = G.treasure.has(n) || n === 24; return '<span class="' + (has ? '' : 'ghost') + '" title="' + esc(G.TREASURES[i].name) + '">' + G.art.treasurePic(n) + '</span>'; }).join('') + '</div>' +
           (count < 24 ? '<p class="small muted">Les emplacements pâles t’attendent encore : les portes restent ouvertes, tu peux revenir les explorer quand tu veux.</p>' : '<p class="small">Collection complète. Chapeau bas, et chapeau pointu.</p>') +
           '</div>' +
           '<div class="sheet result"><p class="kicker center">Ta carte de lumière</p>' +

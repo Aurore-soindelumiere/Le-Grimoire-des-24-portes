@@ -14,13 +14,31 @@
     G.$('#topbar').hidden = true; G.$('#nav').hidden = true;
     document.getElementById('main').innerHTML = '';
     el.hidden = false;
+    document.body.classList.add('in-intro');
+    var COVER = 'assets/illustre/couverture.webp';
     el.innerHTML =
-      '<div class="intro__stage">' +
-      '<div class="tome">' +
-      '<div class="tome__page">' +
+      '<div class="cover" style="--cover:url(' + G.art.abs(COVER) + ')">' +
+      '<div class="cover__backdrop" aria-hidden="true"></div>' +
+      '<div class="cover__stage">' +
+      '<div class="cover__frame">' +
+      '<img class="cover__img" src="' + COVER + '" width="424" height="760" alt="Le Grimoire des 24 portes. Un décembre un peu moins ordinaire, un peu plus magique." fetchpriority="high">' +
+      '<span class="cover__glow cover__glow--lantern" aria-hidden="true"></span>' +
+      '<span class="cover__glow cover__glow--book" aria-hidden="true"></span>' +
+      '<span class="cover__shine" aria-hidden="true"></span>' +
+      '<span class="cover__tw" style="left:55.5%;top:10.4%" aria-hidden="true"></span>' +
+      '<span class="cover__tw" style="left:86.5%;top:9.6%;--d:-1.3s" aria-hidden="true"></span>' +
+      '<span class="cover__tw" style="left:38%;top:5%;--d:-.6s;--s:.6" aria-hidden="true"></span>' +
+      '<span class="cover__tw" style="left:72%;top:54%;--d:-2s;--s:.7" aria-hidden="true"></span>' +
+      '</div>' +
+      '<button type="button" class="btn btn--gold btn--big cover__cta">Ouvrir le grimoire</button>' +
+      '</div>' +
+      '<div class="cover__flash" aria-hidden="true"></div>' +
+      '</div>' +
+      '<div class="welcome" hidden>' +
+      '<div class="welcome__page">' +
+      '<h1 class="sr-only">Le Grimoire des 24 portes</h1>' +
       '<p class="kicker">Calendrier de l’Avent ' + G.C.calendar.year + '</p>' +
-      '<h1 class="intro__title">Le Grimoire<br><em>des</em> 24 portes</h1>' +
-      '<p class="intro__sub">Un décembre un peu moins ordinaire, un peu plus magique.</p>' +
+      '<p class="welcome__title">Bienvenue dans<br>le grimoire</p>' +
       G.art.divider() +
       '<p class="intro__txt">Du 1er au 24 décembre, une nouvelle porte s’ouvre chaque jour. Derrière chacune : un jeu, un rituel ou une petite expérience pour réfléchir, sourire et prendre soin de toi. Chaque porte explorée dépose un trésor dans ton coffre.</p>' +
       '<form class="intro__form" autocomplete="on">' +
@@ -29,24 +47,26 @@
       '<button class="btn btn--gold btn--big" type="submit">Entrer dans le grimoire</button>' +
       '</form>' +
       '<p class="intro__note">Gratuit, sans compte ni inscription. Tout reste sur ton appareil.</p>' +
-      '</div>' +
-      '<button type="button" class="tome__cover" aria-label="Ouvrir le grimoire">' +
-      '<span class="tome__coverin">' +
-      '<span class="tome__orn">' + G.art.icon(11) + '</span>' +
-      '<span class="tome__ctitle">Le Grimoire<br><em>des</em> 24 portes</span>' +
-      '<span class="tome__hint">Toucher pour ouvrir</span>' +
-      '</span></button>' +
       '</div></div>';
-    var tome = G.$('.tome', el), cover = G.$('.tome__cover', el);
+    var cover = G.$('.cover', el), welcome = G.$('.welcome', el), cta = G.$('.cover__cta', el);
+    var img = G.$('.cover__img', el);
+    function ready() { cover.classList.add('is-ready'); }
+    if (img.complete) ready(); else { img.addEventListener('load', ready); img.addEventListener('error', ready); setTimeout(ready, 2500); }
     var opened = false;
     function open() {
       if (opened) return; opened = true;
-      tome.classList.add('is-open');
-      setTimeout(function () { G.fx.burstAt(G.$('.tome__page', el), { count: 46, radius: 220, lift: 80 }); }, 500);
-      setTimeout(function () { var f = G.$('#intro-name', el); if (f && window.innerWidth > 700) f.focus({ preventScroll: true }); }, 1400);
+      cover.classList.add('is-opening');
+      setTimeout(function () { G.fx.burst(window.innerWidth / 2, window.innerHeight * 0.66, { count: 60, radius: 260, lift: 120 }); }, 350);
+      setTimeout(function () {
+        welcome.hidden = false;
+        requestAnimationFrame(function () { welcome.classList.add('is-on'); });
+        cover.classList.add('is-gone');
+        var f = G.$('#intro-name', el);
+        if (f && window.innerWidth > 700) f.focus({ preventScroll: true });
+      }, G.motionOK() ? 1150 : 0);
     }
-    cover.addEventListener('click', open);
-    setTimeout(open, G.motionOK() ? 1600 : 0);
+    cta.addEventListener('click', open);
+    G.$('.cover__frame', el).addEventListener('click', open);
     G.$('form', el).addEventListener('submit', function (e) {
       e.preventDefault();
       s.name = G.$('#intro-name', el).value.trim().slice(0, 40);
@@ -55,6 +75,7 @@
       el.classList.add('is-leaving');
       setTimeout(function () {
         el.hidden = true; el.classList.remove('is-leaving'); el.innerHTML = '';
+        document.body.classList.remove('in-intro');
         if (!G.store.isPersistent()) G.toast('Attention : ton navigateur ne permet pas de sauvegarder ta progression.');
         if (location.hash === '#/portes') G.router(); else location.hash = '#/portes';
       }, G.motionOK() ? 600 : 0);
@@ -74,6 +95,7 @@
     if (route === 'intro' || !s.entered) { intro(); return; }
     var introEl = document.getElementById('intro');
     if (!introEl.hidden) { introEl.hidden = true; introEl.innerHTML = ''; }
+    document.body.classList.remove('in-intro');
     G.$('#topbar').hidden = false; G.$('#nav').hidden = false;
     var main = document.getElementById('main');
     var navKey = route === 'porte' ? 'portes' : route;
@@ -181,6 +203,7 @@
   function boot() {
     G.store.load();
     G.$$('[data-ico]').forEach(function (s) { s.innerHTML = G.art.nav[s.getAttribute('data-ico')] || ''; });
+    if (G.orn) G.orn.init();
     G.ambient.init();
     G.applyMotion();
     if (window.matchMedia) {
