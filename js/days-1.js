@@ -144,11 +144,11 @@
       { label: 'Porte I', art: G.art.icon(22) }, { label: 'Porte II', art: G.art.icon(22) }, { label: 'Porte III', art: G.art.icon(22) }, { label: 'Porte IV', art: G.art.icon(22) }] }
   ];
   var D2RES = [
-    { t: 'L’intuition en hibernation', p: 'Zéro sur cinq. Et pourtant, c’est un résultat tout à fait honorable : avec une chance sur quatre à chaque manche, le hasard te donnait presque une chance sur quatre d’en arriver là. Ton intuition ne boude pas, elle a simplement décidé que ce jeu n’était pas à la hauteur de son talent.' },
-    { t: 'L’étincelle discrète', p: 'Une bonne réponse sur cinq, c’est exactement ce que le hasard prévoit en moyenne. Autrement dit : tu es parfaitement dans la norme, et ton étincelle garde ses vrais tours pour des situations plus importantes qu’une fiole imaginaire.' },
+    { t: 'L’intuition en hibernation', p: 'Zéro sur cinq, et c’est loin d’être rare : le hasard seul y mène environ une fois sur quatre. Ton intuition ne boude pas, elle a simplement trouvé ce petit jeu indigne de son talent.' },
+    { t: 'L’étincelle discrète', p: 'Une bonne réponse sur cinq, c’est exactement ce que le hasard prévoit en moyenne. Autrement dit : tu es parfaitement dans la norme, et ton intuition garde ses plus beaux tours pour des moments plus importants qu’une fiole imaginaire.' },
     { t: 'Le flair qui se réveille', p: 'Deux sur cinq : un peu au-dessus de ce que le hasard prévoit en moyenne. Rien de surnaturel, mais de quoi te donner envie de prêter un peu plus attention à tes premières impressions cette semaine.' },
     { t: 'Le radar en marche', p: 'Trois sur cinq ! Le hasard t’a fait un joli clin d’œil (moins d’une chance sur dix). Profite de cet élan pour observer, dans la vraie vie, ces moments où tu « savais » avant de savoir.' },
-    { t: 'La boule de cristal ambulante', p: 'Quatre sur cinq ou plus : un tirage rare, qui arrive à peu près une fois sur soixante. Savoure ! Mais ne démissionne pas demain matin pour ouvrir un cabinet de voyance sur la foi d’une fiole virtuelle.' }
+    { t: 'La boule de cristal ambulante', p: 'Quatre sur cinq ou plus : un tirage rare, qui arrive à peu près une fois sur soixante. Savoure ce joli clin d’œil, sans en tirer de grandes conclusions : ce n’est qu’un jeu de hasard.' }
   ];
   D[2] = {
     hook: 'Cinq manches, cinq mystères. Respire, laisse ton regard choisir… et amuse-toi surtout.',
@@ -408,7 +408,7 @@
         var res = G.$('.d5-res', stage);
         res.innerHTML = '';
         G.addBlock(res, '<div class="sheet result center"><p class="kicker">La flamme est allumée</p><p>' + G.hi() + 'ton intention est enregistrée dans tes pages secrètes. Tu pourras la relire, la modifier ou la retrouver sur ta carte finale, à la porte 24.</p>' +
-          '<p class="small muted">Petit rituel facultatif : si tu as une vraie bougie chez toi, allume-la ce soir en relisant ta phrase. Et ne la quitte pas des yeux, une flamme se garde comme un secret : de près.</p></div>', '', true);
+          '<p class="small muted">Petit rituel facultatif : si tu as une vraie bougie chez toi, allume-la ce soir en relisant ta phrase. Et ne la laisse jamais brûler sans surveillance.</p></div>', '', true);
         setTimeout(function () { api.award(); }, G.motionOK() ? 1800 : 0);
       });
     }

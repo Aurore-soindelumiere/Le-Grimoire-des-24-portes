@@ -101,7 +101,7 @@
       ideas: ['Change une habitude minuscule : ton trajet, ta playlist, la place de ton bureau.', 'Écris ce que tu veux laisser derrière toi en 2026, puis ce que tu veux trouver en 2027.', 'Inscris-toi à quelque chose de nouveau, même une seule séance d’essai.'] }
   };
   D[17] = {
-    hook: 'Cinq questions pour découvrir le cadeau dont tu as le plus besoin en ce moment. Spoiler : il ne s’achète pas en magasin.',
+    hook: 'Cinq questions pour découvrir le cadeau dont tu as le plus besoin en ce moment. Petit indice : il ne s’achète pas en magasin.',
     render: function (stage, api) {
       function start() {
         quiz(stage, Q17, function (scores, answers) {
@@ -271,7 +271,7 @@
     img: { t: 'Le langage des images', p: 'Tes impressions spontanées passent volontiers par des images : une scène qui s’impose, une couleur, un symbole qui surgit au bon moment. Ton imagination est un outil précieux, à condition de bien distinguer ce que tu perçois de ce que tu inventes.',
       ex: ['Note les images qui te viennent spontanément dans une situation, sans les interpréter tout de suite.', 'Tiens un carnet de rêves pendant deux semaines et repère les symboles qui reviennent.', 'Avant une rencontre, observe quelle image te vient de la personne, puis compare avec la réalité.'] },
     sens: { t: 'Le langage des sensations', p: 'Ton corps est ton premier messager. Un frisson, une détente, un nœud dans l’estomac : tu ressens avant de comprendre. C’est une boussole précieuse, à condition d’apprendre à distinguer une sensation intuitive d’une simple fatigue ou d’un café de trop.',
-      ex: ['Plusieurs fois par jour, fais un rapide tour de ton corps : où sens-tu de la tension, où sens-tu de la détente ?', 'Avant de dire oui à une proposition, observe pendant dix secondes la réaction de ton ventre.', 'Pratique une activité qui affine tes sens : marche pieds nus, cuisine les yeux fermés, auto-massage.'] },
+      ex: ['Plusieurs fois par jour, fais un rapide tour de ton corps : où sens-tu de la tension, où sens-tu de la détente ?', 'Avant de dire oui à une proposition, observe pendant dix secondes la réaction de ton ventre.', 'Pratique une activité qui affine tes sens : marche pieds nus, goûte un aliment les yeux fermés, prends le temps d’un massage des mains.'] },
     mots: { t: 'Le langage des mots', p: 'Chez toi, l’intuition aime parler. Une phrase qui tourne en boucle, un mot qui surgit, un titre de livre qui te saute aux yeux : ton monde intérieur passe beaucoup par le langage. Prête attention à la différence entre cette petite voix et le flot de tes pensées habituelles.',
       ex: ['Pratique l’écriture spontanée : dix minutes sans t’arrêter, puis relis-toi le lendemain.', 'Note les phrases qui te « tombent dessus » dans la journée et regarde ce qu’elles t’apprennent.', 'Pose-toi une question avant de dormir, puis écris les premiers mots qui te viennent au réveil.'] },
     evid: { t: 'Le langage de l’évidence', p: 'Ton intuition fonctionne comme un savoir immédiat : tu sais, tout simplement, sans pouvoir expliquer comment. C’est puissant, et c’est aussi ce qui demande le plus de discernement, car nos certitudes peuvent aussi naître de nos peurs ou de nos désirs.',
@@ -394,7 +394,7 @@
       a: ['Fais la liste de cinq choses que tu n’as jamais essayées et qui te tentent. Choisis-en une pour le premier trimestre.', 'Une fois par mois, découvre un lieu inconnu : un musée, un quartier, un café.', 'Dis « oui » à une invitation que tu aurais spontanément déclinée.'] },
     { n: 'Transformation', ico: 16, wood: '#3a2519',
       m: 'Cette porte s’ouvre sur une année de mue. Quelque chose en toi demande à changer de forme : une habitude, une façon de te voir, une relation à toi-même. La transformation ne se fait pas en un jour, mais elle commence le jour où l’on décide de ne plus faire semblant.',
-      a: ['Identifie une habitude qui ne te ressemble plus et remplace-la par une autre, plus douce, pendant 21 jours.', 'Écris la lettre de la personne que tu deviens, et relis-la chaque début de mois.', 'Entoure-toi d’au moins une personne qui t’aide à grandir : un livre, un groupe, un accompagnement.'] },
+      a: ['Identifie une habitude qui ne te ressemble plus et remplace-la par une autre, plus douce, pendant 21 jours.', 'Écris la lettre de la personne que tu deviens, et relis-la chaque début de mois.', 'Entoure-toi de ce qui t’aide à grandir : une personne inspirante, un livre, un groupe ou un accompagnement.'] },
     { n: 'Construction', ico: 17, wood: '#6b4429',
       m: 'Cette porte s’ouvre sur une année de fondations. Tu as des projets, des envies, peut-être des rêves qui attendent depuis longtemps. 2027 peut être l’année où tu poses les pierres, une par une, sans te presser mais sans t’arrêter non plus.',
       a: ['Choisis UN projet prioritaire pour 2027, et un seul. Écris-le là où tu le verras chaque jour.', 'Découpe-le en douze petites étapes, une par mois.', 'Bloque deux heures par semaine pour lui, et protège-les comme un rendez-vous.'] }

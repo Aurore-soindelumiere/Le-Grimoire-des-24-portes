@@ -211,7 +211,7 @@
           G.$('.scene--letter', zone).classList.add('is-star');
           G.addBlock(after,
             '<div class="sheet result center"><p class="kicker">Une étoile pour elle, pour lui, pour eux</p>' +
-            '<p>Merci d’avoir pris ce moment. Écrire à quelqu’un qui nous manque ne répare pas l’absence, mais cela donne une place à ce qu’on porte. Prends soin de toi ce soir : un thé, une couverture, un appel à quelqu’un de vivant et de cher.</p></div>' +
+            '<p>Merci d’avoir pris ce moment. Écrire à quelqu’un qui nous manque ne répare pas l’absence, mais cela donne une place à ce qu’on porte. Prends soin de toi ce soir : un thé, une couverture, un appel à une personne qui t’est chère.</p></div>' +
             G.offer('defunt', 'Pour celles et ceux qui ressentent le besoin d’aller plus loin, je propose des séances de contact défunt. Rien d’obligatoire, et rien à voir avec cette lettre, qui reste la tienne.', { icon: 11, kicker: 'Si tu en ressens le besoin' }), '', true);
           api.award();
         }
