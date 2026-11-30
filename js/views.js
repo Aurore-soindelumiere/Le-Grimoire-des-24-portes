@@ -10,6 +10,26 @@
   G.views = {};
 
   /* ---------------------------------------------------------------
+     Scènes : fond espresso, lumière, poussière d'or, cadre gravé
+     --------------------------------------------------------------- */
+  G.dust = function (n) {
+    var h = '<div class="dust" aria-hidden="true">';
+    for (var i = 0; i < (n || 14); i++) {
+      h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;--d:' + (7 + Math.random() * 9).toFixed(1) + 's;--w:' + (-Math.random() * 16).toFixed(1) + 's;--s:' + (0.5 + Math.random()).toFixed(2) + ';--o:' + (0.35 + Math.random() * 0.5).toFixed(2) + '"></i>';
+    }
+    return h + '</div>';
+  };
+  G.scene = function (inner, opts) {
+    opts = opts || {};
+    return '<div class="scene ' + (opts.cls || '') + '"' + (opts.style ? ' style="' + opts.style + '"' : '') + '>' +
+      '<div class="scene__light" aria-hidden="true"></div>' + G.dust(opts.dust || 12) +
+      '<div class="scene__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="scene__body">' + inner + '</div></div>';
+  };
+  /* médaillon espresso pour poser une gravure dorée sur fond clair */
+  G.medal = function (n, cls) { return '<span class="medal ' + (cls || '') + '">' + G.art.icon(n) + '</span>'; };
+
+  /* ---------------------------------------------------------------
      Bloc « offre » réutilisable dans les expériences et la boutique
      --------------------------------------------------------------- */
   G.offerButtons = function (o, opts) {
@@ -31,7 +51,7 @@
     if (!o) return '';
     var price = key === 'foyer' ? foyerPrice(o) : (o.price ? '<span class="offer__price">' + esc(o.price) + '</span>' : '');
     var btns = G.offerButtons(o);
-    return '<aside class="offer reveal">' +
+    return '<aside class="offer appear">' +
       '<div class="offer__seal" aria-hidden="true">' + G.art.icon(opts.icon || 12) + '</div>' +
       '<p class="kicker">' + esc(opts.kicker || 'Pour aller plus loin') + '</p>' +
       '<h3 class="offer__name">' + esc(o.name) + (o.badge ? ' <small>' + esc(o.badge) + '</small>' : '') + '</h3>' +
@@ -91,13 +111,14 @@
       var done = G.treasure.has(n);
       var state = !open ? 'locked' : done ? 'explored' : 'available';
       var label = 'Porte ' + n + ' : ' + G.DAYS[n - 1] + (state === 'locked' ? ' — s’ouvre le ' + G.time.doorLabel(n) : state === 'explored' ? ' — explorée' : ' — disponible');
-      doors += '<li class="door door--' + state + (n === today ? ' door--today' : '') + '" style="--i:' + n + '">' +
+      doors += '<li class="door door--' + state + ' door--' + G.art.doorShape(n) + (n === today ? ' door--today' : '') + '" style="--i:' + n + '">' +
         '<button type="button" class="door__btn" data-door="' + n + '" aria-label="' + esc(label) + '">' +
-        '<span class="door__frame">' +
-        '<span class="door__inside" aria-hidden="true"><span class="door__glow"></span>' + G.art.icon(n, 'door__treasure') + '</span>' +
-        '<span class="door__leaf">' + G.art.door(n) + '</span>' +
+        '<span class="door__stage">' +
+        '<span class="door__inside" aria-hidden="true"><span class="door__light"></span>' + G.art.icon(n, 'door__treasure') + '</span>' +
+        '<span class="grimoire-door door__leaf' + (state === 'explored' ? ' open' : '') + (n === today && state !== 'explored' ? ' glow' : '') + '">' + G.art.door(n) + '</span>' +
+        (state === 'locked' ? '<span class="door__seal" aria-hidden="true">' + G.art.nav.lock + '</span>' : '') +
         '</span>' +
-        '<span class="door__tag">' + (state === 'locked' ? '<span class="lockico">' + G.art.nav.lock + '</span>' + G.time.doorLabel(n) : state === 'explored' ? 'Explorée' : n === today ? 'Aujourd’hui' : 'À ouvrir') + '</span>' +
+        '<span class="door__tag">' + (state === 'locked' ? G.time.doorLabel(n) : state === 'explored' ? 'Explorée' : n === today ? 'Aujourd’hui' : 'À ouvrir') + '</span>' +
         '</button></li>';
     }
 
@@ -115,7 +136,7 @@
       (open && open < 24 ? ' · ' + open + ' porte' + (open > 1 ? 's' : '') + ' ouverte' + (open > 1 ? 's' : '') : '') + '</p>' +
       '</div>' +
       '</header>' +
-      '<ol class="doors">' + doors + '</ol>' +
+      '<div class="cabinet">' + G.dust(18) + '<ol class="doors">' + doors + '</ol></div>' +
       '<p class="small muted center cal-foot">Tu arrives en cours de route ? Les portes des jours précédents restent ouvertes : tu peux rattraper ton retard à ton rythme.</p>' +
       '</section>';
 
@@ -154,8 +175,11 @@
     }
     if (!G.motionOK()) { location.hash = '#/porte/' + n; return; }
     li.classList.add('is-opening');
-    G.fx.burstAt(btn, { count: 22, radius: 90 });
-    setTimeout(function () { location.hash = '#/porte/' + n; }, 850);
+    var leaf = btn.querySelector('.grimoire-door');
+    leaf.classList.remove('glow');
+    leaf.classList.add('open');
+    G.fx.burstAt(btn, { count: 26, radius: 100 });
+    setTimeout(function () { location.hash = '#/porte/' + n; }, 950);
   }
 
   /* ---------------------------------------------------------------
@@ -445,7 +469,7 @@
   G.foyerPresentation = function () {
     var o = G.C.offers.foyer;
     var feats = (o.features || []).filter(Boolean);
-    return '<div class="foyer-pres reveal">' +
+    return '<div class="foyer-pres appear">' +
       '<p class="kicker">' + esc(o.badge || 'Nouvelle application') + '</p>' +
       '<h2>' + esc(o.name) + '</h2>' +
       (o.short ? '<p class="lead">' + esc(o.short) + '</p>' : placeholder('offers.foyer.short')) +
@@ -492,24 +516,26 @@
 
   /* Livres illustrés */
   G.closedBook = function () {
-    return '<svg viewBox="0 0 240 300" class="book-svg"><defs><linearGradient id="cov" x1="0" x2="1"><stop offset="0" stop-color="#3a2519"/><stop offset=".5" stop-color="#5b3a25"/><stop offset="1" stop-color="#3a2519"/></linearGradient></defs>' +
-      '<rect x="34" y="20" width="186" height="262" rx="8" fill="#e9dcc4"/><path d="M40 274h176" stroke="#c9b48f" stroke-width="2"/><path d="M40 268h176" stroke="#c9b48f"/>' +
-      '<rect x="22" y="14" width="190" height="262" rx="10" fill="url(#cov)" stroke="#A87443" stroke-width="2"/>' +
-      '<rect x="36" y="28" width="162" height="234" rx="6" fill="none" stroke="#D9B47E" stroke-width="1.2"/>' +
-      '<rect x="42" y="34" width="150" height="222" rx="4" fill="none" stroke="#D9B47E" stroke-opacity=".45" stroke-width=".8"/>' +
-      '<g transform="translate(117 120)"><circle r="40" fill="none" stroke="#D9B47E" stroke-width="1"/><circle r="33" fill="none" stroke="#D9B47E" stroke-opacity=".5" stroke-dasharray="2 4"/>' +
-      G.star4(0, 0, 24, 'url(#gg)') + '</g>' +
-      '<path d="M84 200h66M94 210h46" stroke="#D9B47E" stroke-width="1.2"/>' +
-      '<path d="M36 50c14 0 14-14 14-14M198 50c-14 0-14-14-14-14M36 240c14 0 14 14 14 14M198 240c-14 0-14 14-14 14" fill="none" stroke="#D9B47E"/>' +
-      '<rect x="196" y="126" width="30" height="40" rx="4" fill="url(#gg)" stroke="#7a4f2c"/><circle cx="211" cy="142" r="4" fill="#22160F"/><path d="M211 145v9" stroke="#22160F" stroke-width="2.6"/>' +
+    return '<svg viewBox="0 0 240 300" class="eng book-svg" aria-hidden="true">' +
+      '<circle class="h" cx="120" cy="150" r="118"/>' +
+      '<rect class="paper" x="34" y="20" width="186" height="262" rx="8"/><path class="lt" d="M40 274h176M40 268h176"/>' +
+      '<rect class="f" x="22" y="14" width="190" height="262" rx="10"/><rect class="lt" x="36" y="28" width="162" height="234" rx="6"/><rect class="ld" x="42" y="34" width="150" height="222" rx="4"/>' +
+      '<path class="l" d="M30 14v262" opacity=".5"/>' +
+      '<circle class="l" cx="117" cy="122" r="40"/><circle class="ld" cx="117" cy="122" r="33"/><path class="l" d="M117 93l22 29-22 29-22-29Z"/><circle class="l" cx="117" cy="122" r="10"/>' +
+      '<path class="l" d="M84 200h66M94 210h46"/>' +
+      '<path class="l" d="M36 50c14 0 14-14 14-14M198 50c-14 0-14-14-14-14M36 240c14 0 14 14 14 14M198 240c-14 0-14 14-14 14"/>' +
+      '<rect class="f" x="196" y="126" width="30" height="40" rx="4"/><path class="fd" d="M211 136a4 4 0 0 1 2.4 7.2l1.6 9h-8l1.6-9a4 4 0 0 1 2.4-7.2Z"/>' +
+      G.spark(62, 70, 4) + G.spark(172, 76, 4) + G.spark(66, 176, 3) + G.spark(168, 182, 3) +
       '</svg>';
   };
   G.openBook = function () {
-    return '<svg viewBox="0 0 360 240" class="book-svg"><path d="M180 40C140 20 70 18 20 30v180c50-12 120-10 160 10Z" fill="#FBF6EE" stroke="#A87443" stroke-width="1.5"/>' +
-      '<path d="M180 40c40-20 110-22 160-10v180c-50-12-120-10-160 10Z" fill="#F5EDE1" stroke="#A87443" stroke-width="1.5"/>' +
-      '<path d="M180 40v180" stroke="#A87443" stroke-width="1.2"/>' +
-      '<g stroke="#c9b48f" stroke-width="1.4">' + [70, 88, 106, 124, 142, 160].map(function (y) { return '<path d="M42 ' + y + 'q60-8 120 0"/><path d="M198 ' + y + 'q60-8 120 0"/>'; }).join('') + '</g>' +
-      '<g transform="translate(100 190)">' + G.star4(0, 0, 10, '#D9B47E') + '</g><g transform="translate(260 190)">' + G.star4(0, 0, 10, '#D9B47E') + '</g>' +
+    return '<svg viewBox="0 0 360 240" class="eng book-svg" aria-hidden="true">' +
+      '<ellipse cx="180" cy="120" rx="175" ry="115" fill="url(#glight)"/>' +
+      '<path class="paper" d="M180 40C140 20 70 18 20 30v180c50-12 120-10 160 10Z"/><path class="paper" d="M180 40c40-20 110-22 160-10v180c-50-12-120-10-160 10Z"/>' +
+      '<path class="l" d="M180 40v180"/>' +
+      [70, 88, 106, 124, 142, 160].map(function (y) { return '<path class="lt" d="M42 ' + y + 'q60-8 120 0"/><path class="lt" d="M198 ' + y + 'q60-8 120 0"/>'; }).join('') +
+      '<path class="l" d="M100 182l4 10 10 4-10 4-4 10-4-10-10-4 10-4ZM260 182l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>' +
+      G.spark(30, 14, 4) + G.spark(330, 18, 4) +
       '</svg>';
   };
 })();

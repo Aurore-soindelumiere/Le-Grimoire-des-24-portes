@@ -87,7 +87,11 @@
     var ops = [], y = 0, maxW = W - PAD * 2, align = o.align || 'center';
     function push(op) { ops.push(op); }
     y += 150;
-    if (o.iconImg) { push({ k: 'img', img: o.iconImg, y: y, s: o.iconSize || 190 }); y += (o.iconSize || 190) + 50; }
+    if (o.iconImg) {
+      var s0 = o.iconSize || 210, ratio = o.iconRatio || (o.iconSvg ? 1 : 180 / 160);
+      push({ k: 'img', img: o.iconImg, y: y, s: s0, h: s0 * ratio });
+      y += s0 * ratio + 46;
+    }
     if (o.kicker) { push({ k: 'kicker', text: o.kicker.toUpperCase(), y: y + 26 }); y += 70; }
     if (o.title) {
       ctx.font = '600 ' + (o.titleSize || 76) + 'px ' + SERIF;
@@ -190,7 +194,15 @@
   G.cards = {
     render: function (o) {
       return fontsReady().then(function () {
-        return loadImg(o.iconSvg || (o.icon ? G.art.iconStandalone(o.icon, 380) : null));
+        if (o.iconSvg) return loadImg(o.iconSvg);
+        if (!o.icon) return null;
+        var url = G.art.objUrl(o.icon);
+        return fetch(url).then(function (r) { return r.text(); }).then(function (txt) {
+          // dimensions explicites : indispensable pour certains navigateurs
+          return loadImg(txt.replace('<svg ', '<svg width="480" height="540" '));
+        }).catch(function () {
+          return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = url; });
+        });
       }).then(function (img) {
         o.iconImg = img;
         var themeName = o.theme || 'night';
@@ -206,8 +218,16 @@
         L.ops.forEach(function (op) {
           if (op.k === 'img') {
             ctx.save();
-            ctx.shadowColor = 'rgba(230,199,154,.55)'; ctx.shadowBlur = 60;
-            ctx.drawImage(op.img, W / 2 - op.s / 2, op.y, op.s, op.s);
+            if (themeName === 'parchment') {
+              // médaillon espresso : les gravures dorées sont faites pour un fond sombre
+              var cx = W / 2, cy = op.y + op.h / 2, rr = Math.max(op.s, op.h) * 0.56;
+              var gm = ctx.createRadialGradient(cx, cy - rr * 0.3, rr * 0.1, cx, cy, rr);
+              gm.addColorStop(0, '#4A3022'); gm.addColorStop(1, '#22160F');
+              ctx.fillStyle = gm; ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 7); ctx.fill();
+              ctx.strokeStyle = '#A87443'; ctx.lineWidth = 2; ctx.stroke();
+            }
+            ctx.shadowColor = 'rgba(230,199,154,.55)'; ctx.shadowBlur = 50;
+            ctx.drawImage(op.img, W / 2 - op.s / 2, op.y, op.s, op.h);
             ctx.restore();
           } else if (op.k === 'kicker') {
             ctx.fillStyle = t.accent; ctx.font = '500 26px ' + SANS;

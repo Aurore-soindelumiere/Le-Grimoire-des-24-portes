@@ -8,11 +8,25 @@
   /* Ajoute un bloc qui apparaît en douceur, puis le fait défiler à l'écran */
   G.addBlock = function (parent, html, cls, noScroll) {
     var d = document.createElement('div');
-    d.className = 'reveal ' + (cls || '');
+    d.className = 'appear ' + (cls || '');
     d.innerHTML = html;
     parent.appendChild(d);
     if (!noScroll) setTimeout(function () { d.scrollIntoView({ behavior: G.motionOK() ? 'smooth' : 'auto', block: 'start' }); }, 80);
     return d;
+  };
+
+  /* Enveloppe gravée : la lettre glisse dedans, le rabat se ferme, le cachet de cire se pose */
+  G.envelopeSVG = function (sealIco) {
+    return '<svg class="eng env" viewBox="0 0 220 170">' +
+      '<circle class="h" cx="110" cy="100" r="90"/>' +
+      '<rect class="f" x="14" y="44" width="192" height="118" rx="5"/>' +
+      '<g class="env-paper"><rect class="paper" x="30" y="10" width="160" height="110" rx="3"/><path class="lt" d="M46 34h128M46 46h128M46 58h100M46 70h118" opacity=".8"/></g>' +
+      '<path class="f" d="M14 162l76-58M206 162l-76-58M14 162h192"/>' +
+      '<path class="f env-front" d="M14 70v92h192V70l-96 64Z"/>' +
+      '<path class="f2 env-flap" d="M14 46l96 70 96-70Z"/>' +
+      '<g class="env-seal"><circle class="wax" cx="110" cy="114" r="19"/><circle class="lt" cx="110" cy="114" r="14" opacity=".7"/>' +
+      (sealIco ? '<image href="' + G.art.objUrl(sealIco) + '" x="94" y="96" width="32" height="36"/>' : '') + '</g>' +
+      G.spark(24, 24, 4) + G.spark(196, 30, 4) + '</svg>';
   };
 
   /* =================================================================
@@ -38,40 +52,56 @@
       defi: 'Écris trois choses que tu adorais faire enfant et que tu ne fais plus. Choisis-en une et offre-la-toi avant le 24 décembre, même en version miniature.'
     }
   ];
+  /* Clés gravées, dans le style du pack */
   function keySVG(i) {
     var bow = [
-      '<circle cx="30" cy="30" r="20" fill="none" stroke="url(#gg)" stroke-width="6"/><circle cx="30" cy="30" r="13" fill="none" stroke="#A87443" stroke-width="1"/>' + G.star4(30, 30, 10, 'url(#gg)'),
-      '<circle cx="30" cy="30" r="20" fill="none" stroke="url(#gg)" stroke-width="6"/><path d="M34 16a14 14 0 1 0 0 28 11 11 0 0 1 0-28Z" fill="url(#gg)"/>',
-      '<path d="M30 50C14 38 8 30 8 22a11 11 0 0 1 22-3 11 11 0 0 1 22 3c0 8-6 16-22 28Z" fill="none" stroke="url(#gg)" stroke-width="5.5" stroke-linejoin="round"/>' + G.star4(30, 28, 7, 'url(#gg)')
+      '<circle class="h" cx="30" cy="28" r="24"/><circle class="l" cx="30" cy="28" r="18"/><circle class="l" cx="30" cy="28" r="9"/>' +
+        [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) { var r = a * Math.PI / 180; return '<path class="l" d="M' + (30 + Math.cos(r) * 20).toFixed(1) + ' ' + (28 + Math.sin(r) * 20).toFixed(1) + 'L' + (30 + Math.cos(r) * 25).toFixed(1) + ' ' + (28 + Math.sin(r) * 25).toFixed(1) + '"/>'; }).join(''),
+      '<circle class="h" cx="30" cy="28" r="24"/><circle class="l" cx="30" cy="28" r="20"/><circle class="ld" cx="30" cy="28" r="16"/><path class="l" d="M35 15a13 13 0 1 0 0 26 10.5 10.5 0 0 1 0-26Z"/>',
+      '<circle class="h" cx="30" cy="28" r="24"/><path class="l" d="M30 46C15 35 9 28 9 20a10.5 10.5 0 0 1 21-3 10.5 10.5 0 0 1 21 3c0 8-6 15-21 26Z"/><path class="l" d="M30 22v10M25 27h10" opacity=".8"/>'
     ][i];
     var teeth = [
-      '<path d="M33 128h12v6h-12zM33 140h8v6h-8z"/>',
-      '<path d="M33 126h9v5h-9zM33 134h13v5h-13zM33 142h7v5h-7z"/>',
-      '<path d="M33 130h14v4h-14zM33 138h10v8h-10z"/>'
+      '<path class="l" d="M30 128h13v7h-6v7h6v8H30"/>',
+      '<path class="l" d="M30 126h10v6h-4v6h8v6h-5v6H30"/>',
+      '<path class="l" d="M30 130h14v5h-5v10h5v5H30"/>'
     ][i];
-    return '<svg viewBox="0 0 60 160" aria-hidden="true">' + bow +
-      '<g fill="url(#gg)" stroke="#7a4f2c" stroke-width=".8"><rect x="22" y="52" width="16" height="6" rx="2"/><rect x="26.5" y="56" width="7" height="94" rx="2"/><rect x="23" y="70" width="14" height="4" rx="1.5"/>' + teeth + '</g></svg>';
+    return '<svg class="eng" viewBox="0 0 60 160" aria-hidden="true">' + bow +
+      '<path class="l" d="M30 50V150M21 56h18M24 68h12M26 76h8"/><circle class="l" cx="30" cy="50" r="3"/>' + teeth +
+      G.spark(8, 70, 3) + G.spark(52, 96, 2.5) + '</svg>';
   }
+  var PLATE = '<circle class="h" cx="70" cy="88" r="70"/>' +
+    '<path class="f" d="M70 8C97 8 111 28 111 50c0 17-9 25-9 40s9 23 9 40c0 24-14 42-41 42S29 154 29 130c0-17 9-25 9-40s-9-23-9-40C29 28 43 8 70 8Z"/>' +
+    '<path class="ld" d="M70 18c21 0 32 15 32 33 0 15-8 22-8 39s8 24 8 39c0 19-11 33-32 33S38 148 38 129c0-15 8-22 8-39s-8-24-8-39c0-18 11-33 32-33Z"/>' +
+    '<path class="fd" d="M70 70a10 10 0 0 1 6 18l4 26H60l4-26a10 10 0 0 1 6-18Z"/>' +
+    '<circle class="l" cx="70" cy="34" r="3"/><circle class="l" cx="70" cy="146" r="3"/>' +
+    G.spark(14, 40, 4) + G.spark(126, 52, 4) + G.spark(18, 138, 3) + G.spark(124, 150, 3);
 
   D[1] = {
     hook: 'Trois clés reposent sur le velours. Chacune ouvre une façon différente de traverser ce mois de décembre. Laquelle t’appelle ?',
     render: function (stage, api) {
-      stage.innerHTML =
-        '<div class="sheet sheet--velvet">' +
+      stage.innerHTML = G.scene(
+        '<div class="d1-lock"><svg class="eng" viewBox="0 0 140 180" aria-hidden="true">' + PLATE + '</svg><span class="d1-hole"></span></div>' +
         '<div class="keys">' + KEYS.map(function (k, i) {
           return '<button type="button" class="keybtn" data-k="' + i + '"><span class="keybtn__svg">' + keySVG(i) + '</span><span class="keybtn__name">' + k.name + '</span><span class="keybtn__tag">' + k.tag + '</span></button>';
         }).join('') + '</div>' +
-        '<p class="small center muted-light">Fie-toi à ton premier élan. Tu pourras découvrir les autres clés ensuite.</p>' +
-        '</div><div class="d1-res"></div>';
-      var res = G.$('.d1-res', stage);
+        '<p class="scene__hint">Fie-toi à ton premier élan. Tu pourras essayer les autres clés ensuite.</p>', { cls: 'scene--keys' }) +
+        '<div class="d1-res"></div>';
+      var res = G.$('.d1-res', stage), scene = G.$('.scene', stage), hole = G.$('.d1-hole', stage), busy = false;
       G.$$('.keybtn', stage).forEach(function (b) {
         b.addEventListener('click', function () {
+          if (busy) return; busy = true;
           var i = +b.getAttribute('data-k'), k = KEYS[i];
-          G.$$('.keybtn', stage).forEach(function (x) { x.classList.remove('is-chosen'); });
-          b.classList.add('is-chosen', 'is-turning');
-          setTimeout(function () { b.classList.remove('is-turning'); }, 1000);
-          G.fx.burstAt(b, { count: 18, radius: 80 });
+          scene.classList.remove('is-lit');
+          G.$$('.keybtn', stage).forEach(function (x) { x.classList.remove('is-chosen', 'is-going', 'is-turned'); });
+          var sv = G.$('.keybtn__svg', b), r = sv.getBoundingClientRect(), h = hole.getBoundingClientRect();
+          sv.style.setProperty('--tx', (h.left + h.width / 2 - (r.left + r.width / 2)).toFixed(1) + 'px');
+          sv.style.setProperty('--ty', (h.top + h.height / 2 - (r.top + r.height * 0.86)).toFixed(1) + 'px');
+          b.classList.add('is-chosen', 'is-going');
+          var m = G.motionOK();
+          setTimeout(function () { b.classList.add('is-turned'); }, m ? 800 : 0);
+          setTimeout(function () { scene.classList.add('is-lit'); G.fx.burstAt(hole, { count: 34, radius: 140, lift: 40 }); }, m ? 1350 : 0);
           setTimeout(function () {
+            busy = false;
             res.innerHTML = '';
             var blk = G.addBlock(res,
               '<div class="sheet result">' +
@@ -85,7 +115,7 @@
               return { id: 'd1-cle', kind: 'cle', title: 'Ma clé de décembre : ' + k.name, text: 'Intention : ' + k.intention + '\n\nDéfi : ' + k.defi, short: k.intention };
             });
             api.award();
-          }, G.motionOK() ? 900 : 0);
+          }, m ? 1900 : 0);
         });
       });
     }
@@ -95,18 +125,15 @@
      PORTE 2 — Ton intuition a-t-elle quelque chose à te dire ?
      ================================================================= */
   function vial(color) {
-    return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 7h10v4h-1v11c9 3 15 11 15 20a19 19 0 0 1-38 0c0-9 6-17 15-20V11h-1Z" fill="#FBF6EE" fill-opacity=".5" stroke="#A87443" stroke-width="1.4"/><path d="M14.6 41a17.4 17.4 0 0 0 34.8 1c-6-3-12 3-18 0s-11-3-16.8-1Z" fill="' + color + '"/><rect x="25.5" y="2" width="13" height="7" rx="2" fill="#4A3022"/></svg>';
+    return '<svg class="eng" viewBox="0 0 64 72" aria-hidden="true"><circle class="h" cx="32" cy="44" r="26"/><path d="M14.4 44a17.6 17.6 0 0 0 35.2 1c-6-3-12 3-18 0s-11-3-17.2-1Z" fill="' + color + '" opacity=".85"/>' +
+      '<path class="l" d="M27 6h10v4h-1v12c9 3 15 11 15 21a19 19 0 0 1-38 0c0-10 6-18 15-21V10h-1Z"/><path class="l" d="M21 40c0-5 3-9 7-11" opacity=".6"/>' + G.spark(50, 14, 3) + '</svg>';
   }
   function cardBack(label) {
-    return '<svg viewBox="0 0 64 90" aria-hidden="true"><rect x="2" y="2" width="60" height="86" rx="5" fill="#4A3022" stroke="url(#gg)" stroke-width="2"/><rect x="8" y="8" width="48" height="74" rx="3" fill="none" stroke="#D9B47E" stroke-opacity=".6"/><text x="32" y="52" text-anchor="middle" class="svgtxt">' + label + '</text></svg>';
-  }
-  function smallDoor(i) {
-    var w = ['#4A3022', '#5b3a25', '#3a2519', '#6b4429'][i];
-    return '<svg viewBox="0 0 64 90" aria-hidden="true"><path d="M4 88V30a28 28 0 0 1 56 0v58Z" fill="' + w + '" stroke="url(#gg)" stroke-width="2"/><path d="M12 88V32a20 20 0 0 1 40 0v56" fill="none" stroke="#D9B47E" stroke-opacity=".5"/><circle cx="48" cy="58" r="2.4" fill="url(#gg)"/></svg>';
+    return '<svg class="eng" viewBox="0 0 64 90" aria-hidden="true"><rect class="f" x="3" y="3" width="58" height="84" rx="5"/><rect class="ld" x="8" y="8" width="48" height="74" rx="3"/><circle class="h" cx="32" cy="45" r="17"/><circle class="lt" cx="32" cy="45" r="15"/><text x="32" y="52" text-anchor="middle" class="svgtxt">' + label + '</text>' + G.spark(16, 18, 2.5) + G.spark(48, 72, 2.5) + '</svg>';
   }
   var ROUNDS = [
     { q: 'Une fiole renferme la couleur cachée. Laquelle ?', mode: 'guess', items: [
-      { label: 'Or', art: vial('#D9B47E') }, { label: 'Grenat', art: vial('#7a2e24') }, { label: 'Sauge', art: vial('#8c9470') }, { label: 'Bleu nuit', art: vial('#2c3550') }] },
+      { label: 'Or pâle', art: vial('#E6C79A') }, { label: 'Cuivre', art: vial('#A87443') }, { label: 'Ivoire', art: vial('#FBF6EE') }, { label: 'Brun', art: vial('#6b4429') }] },
     { q: 'Sous le sceau dort un symbole. Lequel ?', mode: 'guess', items: [
       { label: 'La lune', art: G.art.icon(19) }, { label: 'L’étoile', art: G.art.icon(11) }, { label: 'Le soleil', art: G.art.icon(21) }, { label: 'La clé', art: G.art.icon(1) }] },
     { q: 'Un objet a été glissé dans le coffret. Lequel ?', mode: 'guess', items: [
@@ -114,7 +141,7 @@
     { q: 'L’une de ces cartes cache l’étoile. Laquelle ?', mode: 'find', items: [
       { label: 'Carte I', art: cardBack('I') }, { label: 'Carte II', art: cardBack('II') }, { label: 'Carte III', art: cardBack('III') }, { label: 'Carte IV', art: cardBack('IV') }] },
     { q: 'Derrière quelle porte brille la lumière ?', mode: 'find', items: [
-      { label: 'Porte 1', art: smallDoor(0) }, { label: 'Porte 2', art: smallDoor(1) }, { label: 'Porte 3', art: smallDoor(2) }, { label: 'Porte 4', art: smallDoor(3) }] }
+      { label: 'Porte I', art: G.art.icon(22) }, { label: 'Porte II', art: G.art.icon(22) }, { label: 'Porte III', art: G.art.icon(22) }, { label: 'Porte IV', art: G.art.icon(22) }] }
   ];
   var D2RES = [
     { t: 'L’intuition en hibernation', p: 'Zéro sur cinq. Et pourtant, c’est un résultat tout à fait honorable : avec une chance sur quatre à chaque manche, le hasard te donnait presque une chance sur quatre d’en arriver là. Ton intuition ne boude pas, elle a simplement décidé que ce jeu n’était pas à la hauteur de son talent.' },
@@ -127,9 +154,9 @@
     hook: 'Cinq manches, cinq mystères. Respire, laisse ton regard choisir… et amuse-toi surtout.',
     render: function (stage, api) {
       var round = 0, score = 0;
-      stage.innerHTML = '<div class="sheet game">' +
+      stage.innerHTML = G.scene('<div class="game">' +
         '<div class="game__top"><span class="kicker">Manche <b class="g-r">1</b> / 5</span><span class="pips">' + ROUNDS.map(function () { return '<i></i>'; }).join('') + '</span></div>' +
-        '<div class="game__body"></div></div>';
+        '<div class="game__body"></div></div>', { cls: 'scene--game' });
       var body = G.$('.game__body', stage);
       var pips = G.$$('.pips i', stage);
       function play() {
@@ -203,21 +230,24 @@
     { t: 'La liberté', ico: 16, m: 'Tu as le droit de changer d’avis, de dire non, de décevoir un peu pour te respecter beaucoup. La liberté commence souvent par une phrase toute simple, prononcée sans t’excuser : « Je n’en ai pas envie. »', q: 'Quelle obligation pourrais-tu alléger, ou même laisser tomber, ce mois-ci ?' },
     { t: 'Le renouveau', ico: 21, m: 'Ce qui se termine fait de la place. Même en plein hiver, sous la terre gelée, quelque chose prépare déjà le printemps. Tu n’as pas à tout réinventer : un seul geste nouveau suffit à changer la couleur d’une journée.', q: 'Quelle petite chose aimerais-tu faire autrement dès demain ?' }
   ];
+  var ORACLE_BACK = '<svg class="eng" viewBox="0 0 120 180" aria-hidden="true"><rect class="f" x="3" y="3" width="114" height="174" rx="8"/><rect class="lt" x="10" y="10" width="100" height="160" rx="5"/><rect class="ld" x="15" y="15" width="90" height="150" rx="4"/>' +
+    '<circle class="h" cx="60" cy="90" r="40"/><circle class="l" cx="60" cy="90" r="30"/><circle class="ld" cx="60" cy="90" r="36"/><path class="l" d="M67 68a23 23 0 1 0 0 44 18 18 0 0 1 0-44Z"/>' +
+    '<path class="l" d="M60 26l3 8-3 8-3-8ZM60 138l3 8-3 8-3-8Z"/>' + G.spark(26, 34, 4) + G.spark(94, 34, 4) + G.spark(26, 146, 4) + G.spark(94, 146, 4) + '</svg>';
   D[3] = {
     hook: 'Trois cartes attendent, face cachée. Prends le temps de respirer, puis choisis celle qui attire ton regard.',
     render: function (stage, api) {
       var order = G.shuffle([0, 1, 2]);
-      stage.innerHTML = '<div class="sheet sheet--velvet"><div class="flipcards">' + order.map(function (ci, pos) {
+      stage.innerHTML = G.scene('<div class="flipcards">' + order.map(function (ci, pos) {
         var c = CARDS3[ci];
-        return '<button type="button" class="flip" data-c="' + ci + '" aria-label="Retourner la carte ' + (pos + 1) + '">' +
+        return '<button type="button" class="ocard" data-c="' + ci + '" aria-label="Retourner la carte ' + (pos + 1) + '">' +
           '<span class="flip__in">' +
-          '<span class="flip__back"><svg viewBox="0 0 120 180" aria-hidden="true"><rect x="3" y="3" width="114" height="174" rx="8" fill="#3a2519" stroke="url(#gg)" stroke-width="2.4"/><rect x="11" y="11" width="98" height="158" rx="5" fill="none" stroke="#D9B47E" stroke-opacity=".6"/><circle cx="60" cy="90" r="30" fill="none" stroke="#D9B47E" stroke-opacity=".7"/><path d="M68 66a26 26 0 1 0 0 48 21 21 0 0 1 0-48Z" fill="url(#gg)"/>' + G.star4(60, 30, 7, '#D9B47E') + G.star4(60, 150, 7, '#D9B47E') + '</svg></span>' +
+          '<span class="flip__back">' + ORACLE_BACK + '</span>' +
           '<span class="flip__front"><span class="flip__ico">' + G.art.icon(c.ico) + '</span><span class="flip__t">' + c.t + '</span></span>' +
           '</span></button>';
-      }).join('') + '</div><p class="small center muted-light">Les cartes sont mélangées au hasard à chaque visite. Prends ce qui te parle, laisse le reste.</p></div>' +
+      }).join('') + '</div><p class="scene__hint">Les cartes sont mélangées au hasard à chaque visite. Prends ce qui te parle, laisse le reste.</p>', { cls: 'scene--cards' }) +
         '<div class="d3-res"></div>';
       var res = G.$('.d3-res', stage);
-      G.$$('.flip', stage).forEach(function (b) {
+      G.$$('.ocard', stage).forEach(function (b) {
         b.addEventListener('click', function () {
           if (b.classList.contains('is-flipped')) return;
           b.classList.add('is-flipped');
@@ -261,22 +291,45 @@
     hook: 'Voici la carte de neuf territoires intérieurs. Choisis-en trois : ceux qui t’intriguent, t’attirent… ou te font un peu peur.',
     render: function (stage, api) {
       var sel = [];
-      stage.innerHTML = '<div class="sheet sheet--map">' +
+      var ORDER = [7, 6, 8, 4, 0, 5, 1, 2, 3]; // ordre autour de la boussole, en partant du haut
+      var pos = {};
+      ORDER.forEach(function (ti, k) { var a = k / 9 * Math.PI * 2; pos[ti] = [50 + Math.sin(a) * 37, 50 - Math.cos(a) * 37]; });
+      var rose = '<g class="d4-rose"><circle class="h" cx="50" cy="50" r="24"/><circle class="lt" cx="50" cy="50" r="20"/><circle class="ld" cx="50" cy="50" r="17"/><circle class="lt" cx="50" cy="50" r="11"/>' +
+        '<path class="l" d="M50 30l3 17 17 3-17 3-3 17-3-17-17-3 17-3Z" stroke-width=".7"/><path class="lt" d="M50 36l2 12 12 2-12 2-2 12-2-12-12-2 12-2Z" transform="rotate(45 50 50)"/>' +
+        '<g class="d4-needle"><path class="nd" d="M50 33l2.6 17h-5.2Z"/><path class="lt" d="M50 67l2.6-17h-5.2Z"/><circle class="gf" cx="50" cy="50" r="1.6"/></g></g>';
+      var grid = '';
+      for (var gi = 1; gi < 4; gi++) grid += '<ellipse class="ld" cx="50" cy="50" rx="' + (gi * 16) + '" ry="' + (gi * 16) + '"/>';
+      grid += '<path class="ld" d="M50 2V98M2 50H98M16 16L84 84M84 16L16 84"/>';
+      stage.innerHTML = G.scene(
         '<p class="center kicker">Choisis 3 territoires · <b class="d4-c">0</b>/3</p>' +
-        '<div class="terr">' + TERR.map(function (t, i) {
-          return '<button type="button" class="terr__t" data-i="' + i + '" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + t.p + '"/></svg><b>' + t.n + '</b><span>' + t.d + '</span></button>';
-        }).join('') + '</div>' +
-        '<div class="row row--center"><button type="button" class="btn btn--gold" data-go disabled>Explorer mes territoires</button></div>' +
-        '</div><div class="d4-res"></div>';
-      var go = G.$('[data-go]', stage), res = G.$('.d4-res', stage);
+        '<div class="d4-map">' +
+        '<svg class="eng d4-svg" viewBox="0 0 100 100" aria-hidden="true">' + grid + '<g class="d4-paths"></g>' + rose + '</svg>' +
+        TERR.map(function (t, i) {
+          return '<button type="button" class="terr__t" data-i="' + i + '" aria-pressed="false" style="left:' + pos[i][0].toFixed(1) + '%;top:' + pos[i][1].toFixed(1) + '%"><span class="terr__m"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="' + t.p + '"/></svg></span><b>' + t.n + '</b></button>';
+        }).join('') +
+        '</div>' +
+        '<p class="d4-legend" aria-live="polite">Touche un territoire pour découvrir ce qu’il recouvre.</p>' +
+        '<div class="row row--center"><button type="button" class="btn btn--gold" data-go disabled>Explorer mes territoires</button></div>', { cls: 'scene--map' }) +
+        '<div class="d4-res"></div>';
+      var go = G.$('[data-go]', stage), res = G.$('.d4-res', stage), paths = G.$('.d4-paths', stage), needle = G.$('.d4-needle', stage), legend = G.$('.d4-legend', stage);
+      function draw(last) {
+        paths.innerHTML = sel.map(function (i) { return '<path class="d4-path" d="M50 50L' + pos[i][0].toFixed(1) + ' ' + pos[i][1].toFixed(1) + '"/>'; }).join('') +
+          (sel.length > 1 ? '<path class="d4-link" d="M' + sel.map(function (i) { return pos[i][0].toFixed(1) + ' ' + pos[i][1].toFixed(1); }).join('L') + (sel.length === 3 ? 'Z' : '') + '"/>' : '');
+        if (last != null) {
+          var ang = Math.atan2(pos[last][0] - 50, 50 - pos[last][1]) * 180 / Math.PI;
+          needle.style.transform = 'rotate(' + ang.toFixed(1) + 'deg)';
+        }
+      }
       G.$$('.terr__t', stage).forEach(function (b) {
         b.addEventListener('click', function () {
           var i = +b.getAttribute('data-i');
           var k = sel.indexOf(i);
           if (k > -1) sel.splice(k, 1);
-          else { if (sel.length >= 3) { G.toast('Trois territoires maximum : retire-en un pour en choisir un autre.'); return; } sel.push(i); }
+          else { if (sel.length >= 3) { G.toast('Trois territoires maximum : retire-en un pour en choisir un autre.'); return; } sel.push(i); G.fx.burstAt(b, { count: 10, radius: 40 }); }
           G.$$('.terr__t', stage).forEach(function (x) { var on = sel.indexOf(+x.getAttribute('data-i')) > -1; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
           G.$('.d4-c', stage).textContent = sel.length;
+          legend.innerHTML = '<b>' + TERR[i].n + '</b> · ' + TERR[i].d;
+          draw(k > -1 ? (sel.length ? sel[sel.length - 1] : null) : i);
           go.disabled = sel.length !== 3;
         });
       });
@@ -314,25 +367,30 @@
     hook: 'Une bougie attend, mèche froide. Écris l’intention que tu veux porter jusqu’à la fin de l’année, puis allume-la.',
     render: function (stage, api) {
       var prev = G.pages.get('d5-intention');
-      stage.innerHTML =
+      stage.innerHTML = G.scene(
         '<div class="candle-scene">' +
         '<div class="candle" aria-hidden="true">' +
         '<div class="candle__halo"></div>' +
         '<div class="candle__flame"><i></i></div>' +
-        '<svg viewBox="0 0 120 220" class="candle__svg"><defs><linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#e8dcc8"/><stop offset=".45" stop-color="#FBF6EE"/><stop offset="1" stop-color="#d9c7a8"/></linearGradient></defs>' +
-        '<path d="M60 40v14" stroke="#22160F" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M34 54h52v120H34Z" fill="url(#wax)"/><path d="M34 54h52v8c-3 0-3 12-7 12s-3-8-7-8-3 16-7 16-3-18-7-18-3 6-7 6-3-6-5-6-3 10-6 10-3-14-6-14Z" fill="#FBF6EE"/>' +
-        '<ellipse cx="60" cy="176" rx="50" ry="10" fill="url(#gg)"/><path d="M14 176h92l-10 16H24Z" fill="url(#gg)" stroke="#7a4f2c"/><path d="M24 192h72l-4 8H28Z" fill="#A87443"/>' +
+        '<svg viewBox="0 0 120 220" class="eng candle__svg">' +
+        '<circle class="h" cx="60" cy="120" r="58"/>' +
+        '<path class="l" d="M60 40v15"/>' +
+        '<path class="wax" d="M36 56h48v118H36Z"/>' +
+        '<path class="l" d="M36 64c4 0 4 10 8 10s4-6 8-6 4 14 8 14 4-16 8-16 4 6 8 6 4-4 8-4"/>' +
+        '<path class="lt" d="M44 84v84M76 92v76M52 100v60" opacity=".6"/>' +
+        '<ellipse class="l" cx="60" cy="176" rx="50" ry="9"/><path class="f" d="M14 177h92l-10 15H24Z"/><path class="l" d="M24 192h72l-4 8H28Z"/><path class="l" d="M106 182c13 0 13 16 0 16"/>' +
+        G.spark(12, 70, 4) + G.spark(108, 50, 4) + G.spark(14, 150, 3) + G.spark(104, 128, 3) +
         '</svg>' +
         '<p class="candle__text"></p>' +
         '</div></div>' +
-        '<div class="sheet d5-form">' +
+        '<div class="d5-form">' +
         '<label class="kicker" for="d5t">Ton intention</label>' +
-        '<textarea class="field field--script" id="d5t" rows="3" maxlength="220" placeholder="Ce mois-ci, je…">' + esc(prev ? prev.text : '') + '</textarea>' +
-        '<div class="chips" aria-label="Pour t’aider à commencer">' + ['Je m’autorise à…', 'Je choisis de…', 'J’accueille…', 'Je prends soin de…', 'J’ose enfin…'].map(function (c) { return '<button type="button" class="chip">' + c + '</button>'; }).join('') + '</div>' +
-        '<p class="small muted">Formule-la au présent, de façon positive et réaliste. Une seule phrase suffit.</p>' +
+        '<textarea class="field field--dark field--script" id="d5t" rows="3" maxlength="220" placeholder="Ce mois-ci, je…">' + esc(prev ? prev.text : '') + '</textarea>' +
+        '<div class="chips chips--dark" aria-label="Pour t’aider à commencer">' + ['Je m’autorise à…', 'Je choisis de…', 'J’accueille…', 'Je prends soin de…', 'J’ose enfin…'].map(function (c) { return '<button type="button" class="chip">' + c + '</button>'; }).join('') + '</div>' +
+        '<p class="scene__hint">Formule-la au présent, de façon positive et réaliste. Une seule phrase suffit.</p>' +
         '<div class="row row--center"><button class="btn btn--gold" type="button" data-light>Allumer la bougie</button></div>' +
-        '</div><div class="d5-res"></div>';
+        '</div>', { cls: 'scene--candle' }) +
+        '<div class="d5-res"></div>';
       var ta = G.$('#d5t', stage), scene = G.$('.candle-scene', stage);
       G.$$('.chip', stage).forEach(function (c) {
         c.addEventListener('click', function () { ta.value = c.textContent.replace('…', ' '); ta.focus(); });
@@ -342,6 +400,7 @@
         if (v.length < 3) { G.toast('Écris d’abord ton intention, même toute petite.'); ta.focus(); return; }
         scene.classList.remove('is-lit'); void scene.offsetWidth;
         scene.classList.add('is-lit');
+        G.$('.scene', stage).classList.add('is-lit');
         G.$('.candle__text', stage).textContent = '« ' + v + ' »';
         scene.scrollIntoView({ behavior: G.motionOK() ? 'smooth' : 'auto', block: 'center' });
         setTimeout(function () { G.fx.burstAt(G.$('.candle__flame', stage), { count: 24, radius: 90, lift: 60 }); }, 300);
@@ -409,13 +468,14 @@
       var found = [], firstThree = [];
       var cells = '';
       for (var r = 0; r < SIZE; r++) for (var c = 0; c < SIZE; c++) cells += '<span class="ws__c" data-r="' + r + '" data-c="' + c + '">' + B.g[r][c] + '</span>';
-      stage.innerHTML =
-        '<div class="sheet ws-wrap">' +
+      stage.innerHTML = G.scene(
+        '<div class="d6-quill" aria-hidden="true">' + G.art.icon(6, 'float') + '</div>' +
+        '<div class="ws-board">' +
         '<div class="ws" style="--n:' + SIZE + '" role="application" aria-label="Grille de mots cachés : touche la première lettre puis la dernière lettre d’un mot">' + cells + '</div>' +
         '<p class="small muted center">Fais glisser ton doigt sur un mot, ou touche sa première lettre puis sa dernière.</p>' +
         '<ul class="ws__list">' + WORDS6.map(function (w) { return '<li data-w="' + w[0] + '">' + w[1] + '</li>'; }).join('') + '</ul>' +
         '<div class="row row--center"><button type="button" class="btn btn--text" data-hint>Un petit coup de pouce</button></div>' +
-        '</div><div class="d6-mean"></div>';
+        '</div>', { cls: 'scene--words' }) + '<div class="d6-mean"></div>';
       var grid = G.$('.ws', stage), mean = G.$('.d6-mean', stage);
       var start = null, dragging = false, moved = false;
       function cellAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.classList && el.classList.contains('ws__c') ? el : null; }
@@ -507,44 +567,50 @@
   D[7] = {
     hook: 'Ce coffret ne contient rien qui s’achète. Dénoue le ruban pour découvrir ce qu’il renferme.',
     render: function (stage, api) {
-      stage.innerHTML =
+      stage.innerHTML = G.scene(
         '<div class="giftbox-scene">' +
         '<button type="button" class="giftbox" aria-label="Dénouer le ruban et ouvrir le coffret">' +
         '<span class="giftbox__light" aria-hidden="true"></span>' +
-        '<svg viewBox="0 0 240 240" aria-hidden="true">' +
-        '<g class="gb-base"><rect x="40" y="110" width="160" height="110" rx="4" fill="#4A3022" stroke="url(#gg)" stroke-width="2"/><rect x="50" y="120" width="140" height="90" fill="none" stroke="#D9B47E" stroke-opacity=".35"/><rect x="112" y="110" width="16" height="110" fill="url(#gg)"/></g>' +
-        '<g class="gb-lid"><rect x="30" y="86" width="180" height="30" rx="4" fill="#5b3a25" stroke="url(#gg)" stroke-width="2"/><rect x="112" y="86" width="16" height="30" fill="url(#gg)"/></g>' +
-        '<g class="gb-bow"><path d="M120 88C100 56 64 54 66 74c2 16 34 18 54 14Z" fill="url(#gg)" stroke="#7a4f2c"/><path d="M120 88c20-32 56-34 54-14-2 16-34 18-54 14Z" fill="url(#gg)" stroke="#7a4f2c"/><path d="M116 92l-20 40 10-3 6 9 8-44ZM124 92l20 40-10-3-6 9-8-44Z" fill="url(#gg)" stroke="#7a4f2c"/><circle cx="120" cy="88" r="9" fill="#A87443" stroke="#7a4f2c"/></g>' +
-        '</svg><span class="giftbox__hint">Touche le nœud</span></button></div>' +
+        '<svg class="eng" viewBox="0 0 240 240" aria-hidden="true">' +
+        '<circle class="h" cx="120" cy="160" r="96"/>' +
+        '<g class="gb-base"><rect class="f" x="40" y="118" width="160" height="110" rx="4"/><rect class="ld" x="48" y="126" width="144" height="94" rx="2"/>' +
+        '<rect class="rib" x="112" y="118" width="16" height="110"/>' + G.spark(70, 170, 4) + G.spark(170, 196, 4) + '</g>' +
+        '<g class="gb-lid"><rect class="f" x="30" y="94" width="180" height="30" rx="4"/><rect class="ld" x="36" y="99" width="168" height="20" rx="2"/><rect class="rib" x="112" y="94" width="16" height="30"/></g>' +
+        '<g class="gb-ribbon"><path class="l" d="M40 172H112M128 172H200"/><path class="l" d="M40 178H112M128 178H200"/></g>' +
+        '</svg>' +
+        '<span class="giftbox__bow">' + G.art.icon(7) + '</span>' +
+        '<span class="giftbox__hint">Touche le nœud</span></button></div>' +
+        '<div class="d7-gifts"></div>', { cls: 'scene--gift' }) +
         '<div class="d7-res"></div>';
       var box = G.$('.giftbox', stage), res = G.$('.d7-res', stage), opened = false;
       box.addEventListener('click', function () {
         if (opened) return; opened = true;
         box.classList.add('is-untie');
-        setTimeout(function () { box.classList.add('is-open'); G.fx.burstAt(box, { count: 40, radius: 160, lift: 80 }); }, G.motionOK() ? 700 : 0);
+        G.$('.giftbox__bow', box).classList.add('dissolve');
+        setTimeout(function () { box.classList.add('is-open'); G.$('.scene', stage).classList.add('is-lit'); G.fx.burstAt(box, { count: 40, radius: 160, lift: 80 }); }, G.motionOK() ? 800 : 0);
         setTimeout(function () {
-          var blk = G.addBlock(res,
-            '<div class="sheet result">' +
-            '<p class="kicker">Ce que contenait le coffret</p><h2>Six cadeaux immatériels</h2>' +
-            '<p>Les plus beaux cadeaux de décembre ne passent pas toujours par une boutique. Choisis celui que tu vas t’offrir cette semaine.</p>' +
+          var zone = G.$('.d7-gifts', stage);
+          zone.innerHTML = '<p class="kicker center">Ce que contenait le coffret</p><h2 class="scene__title">Six cadeaux immatériels</h2>' +
+            '<p class="scene__hint">Les plus beaux cadeaux de décembre ne passent pas toujours par une boutique. Choisis celui que tu vas t’offrir cette semaine.</p>' +
             '<div class="gifts">' + GIFTS.map(function (g, i) {
-              return '<button type="button" class="gift" data-g="' + i + '" style="--d:' + (i * 90) + 'ms"><b>' + g[0] + '</b><span>' + g[1] + '</span></button>';
-            }).join('') + '</div>' +
-            '<div class="d7-pick"></div>' +
-            '</div>' +
-            G.offer('coffret', 'Et puisqu’on parle de cadeaux qui ne s’emballent pas tout à fait comme les autres… voici mon offre spéciale de Noël.', { icon: 7, kicker: 'Mon offre de Noël' }));
-          var pick = G.$('.d7-pick', blk);
-          G.$$('.gift', blk).forEach(function (b) {
+              return '<button type="button" class="gift" data-g="' + i + '" style="--d:' + (i * 110) + 'ms"><b>' + g[0] + '</b><span>' + g[1] + '</span></button>';
+            }).join('') + '</div><div class="d7-pick"></div>';
+          zone.classList.add('appear');
+          var pick = G.$('.d7-pick', zone);
+          G.$$('.gift', zone).forEach(function (b) {
             b.addEventListener('click', function () {
-              G.$$('.gift', blk).forEach(function (x) { x.classList.remove('is-on'); });
+              G.$$('.gift', zone).forEach(function (x) { x.classList.remove('is-on'); });
               b.classList.add('is-on');
+              G.fx.burstAt(b, { count: 12, radius: 50 });
               var g = GIFTS[+b.getAttribute('data-g')];
-              pick.innerHTML = '<p class="center">Cette semaine, tu t’offres : <b>' + g[0].toLowerCase() + '</b>. Note-le dans ton agenda, comme un vrai rendez-vous.</p><div class="row row--center">' + G.keepButton() + '</div>';
+              pick.innerHTML = '<p class="scene__hint">Cette semaine, tu t’offres : <b>' + g[0].toLowerCase() + '</b>. Note-le dans ton agenda, comme un vrai rendez-vous.</p><div class="row row--center">' + G.keepButton() + '</div>';
               api.bindKeep(pick, function () { return { id: 'd7-cadeau', kind: 'cadeau', title: 'Mon cadeau immatériel : ' + g[0], text: g[1], short: 'M’offrir : ' + g[0].toLowerCase() }; });
             });
           });
+          G.addBlock(res, G.offer('coffret', 'Et puisqu’on parle de cadeaux qui ne s’emballent pas tout à fait comme les autres… voici mon offre spéciale de Noël.', { icon: 7, kicker: 'Mon offre de Noël' }), '', true);
+          zone.scrollIntoView({ behavior: G.motionOK() ? 'smooth' : 'auto', block: 'start' });
           api.award();
-        }, G.motionOK() ? 1500 : 0);
+        }, G.motionOK() ? 1700 : 0);
       });
     }
   };
@@ -573,8 +639,8 @@
   D[8] = {
     hook: 'Il y a des questions qui tournent en boucle, surtout le soir. Et si on les posait enfin sur le papier, pour y voir plus clair ?',
     render: function (stage, api) {
-      stage.innerHTML = '<div class="sheet"><p class="center kicker">Quel domaine te travaille en ce moment ?</p>' +
-        '<div class="domains">' + DOMAINS.map(function (d, i) { return '<button type="button" class="domain" data-d="' + i + '">' + G.art.icon(d.ico) + '<b>' + d.n + '</b></button>'; }).join('') + '</div></div>' +
+      stage.innerHTML = G.scene('<p class="center kicker">Quel domaine te travaille en ce moment ?</p>' +
+        '<div class="domains">' + DOMAINS.map(function (d, i) { return '<button type="button" class="domain" data-d="' + i + '"><span class="domain__arch">' + G.art.icon(d.ico) + '</span><b>' + d.n + '</b></button>'; }).join('') + '</div>', { cls: 'scene--domains' }) +
         '<div class="d8-res"></div>';
       var res = G.$('.d8-res', stage);
       G.$$('.domain', stage).forEach(function (b) {
@@ -596,7 +662,7 @@
             var env = G.$('.d8-env', blk);
             env.innerHTML = '';
             var e = G.addBlock(env,
-              '<div class="envelope-anim" aria-hidden="true"><svg viewBox="0 0 200 140"><rect x="10" y="20" width="180" height="110" rx="4" fill="url(#gc)" stroke="#A87443" stroke-width="1.5"/><path class="env-flap" d="M10 22l90 64 90-64" fill="#efe2cc" stroke="#A87443" stroke-width="1.5"/><g class="env-seal"><circle cx="100" cy="84" r="18" fill="url(#gw)"/>' + G.star4(100, 84, 9, '#f0c6ad') + '</g></svg></div>' +
+              G.scene('<div class="envelope-anim" aria-hidden="true">' + G.envelopeSVG(8) + '</div>', { cls: 'scene--envelope' }) +
               '<div class="sheet result center"><p class="kicker">Enveloppe scellée</p>' +
               (fin ? '<blockquote class="intent">« ' + esc(fin) + ' »</blockquote>' : '') +
               '<p>Bravo : une question bien posée, c’est déjà la moitié du chemin. Relis tes réponses demain, à tête reposée. Tu verras peut-être que la vraie question n’était pas tout à fait celle du départ.</p>' +

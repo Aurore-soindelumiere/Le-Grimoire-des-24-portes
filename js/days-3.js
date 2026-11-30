@@ -10,9 +10,10 @@
      questions : [{ q, a: [{ t, k }] }]
      onDone(scores, answers)
      --------------------------------------------------------------- */
-  function quiz(root, questions, onDone) {
+  function quiz(root, questions, onDone, ico) {
     var i = 0, scores = {}, answers = [];
-    root.innerHTML = '<div class="sheet quiz"><div class="quiz__top"><span class="kicker">Question <b class="qz-i">1</b> / ' + questions.length + '</span><div class="quiz__bar"><span></span></div></div><div class="quiz__body"></div></div>';
+    root.innerHTML = G.scene((ico ? '<div class="quiz__obj" aria-hidden="true">' + G.art.icon(ico, 'float') + '</div>' : '') +
+      '<div class="quiz"><div class="quiz__top"><span class="kicker">Question <b class="qz-i">1</b> / ' + questions.length + '</span><div class="quiz__bar"><span></span></div></div><div class="quiz__body"></div></div>', { cls: 'scene--quiz' });
     var body = G.$('.quiz__body', root), bar = G.$('.quiz__bar span', root);
     function show() {
       var Q = questions[i];
@@ -21,7 +22,7 @@
       body.innerHTML = '<h2 class="quiz__q">' + Q.q + '</h2><div class="answers">' + G.shuffle(Q.a.map(function (a, k) { return k; })).map(function (k) {
         return '<button type="button" class="answer" data-k="' + k + '">' + Q.a[k].t + '</button>';
       }).join('') + '</div>' + (i > 0 ? '<button type="button" class="btn btn--text" data-back>← Question précédente</button>' : '');
-      body.classList.remove('reveal'); void body.offsetWidth; body.classList.add('reveal');
+      body.classList.remove('appear'); void body.offsetWidth; body.classList.add('appear');
       G.$$('.answer', body).forEach(function (b) {
         b.addEventListener('click', function () {
           var a = Q.a[+b.getAttribute('data-k')];
@@ -116,7 +117,7 @@
           G.$('[data-again]', blk).addEventListener('click', start);
           api.bindKeep(blk, function () { return { id: 'd17-besoin', kind: 'besoin', title: 'Mon cadeau invisible : ' + r.t, text: r.p + '\n\n' + r.ideas.map(function (x) { return '• ' + x; }).join('\n'), short: 'Mon cadeau invisible : ' + r.t.toLowerCase() }; });
           api.award();
-        });
+        }, 17);
       }
       start();
     }
@@ -137,7 +138,8 @@
     render: function (stage, api) {
       var prev = G.pages.get('d18-chapitre');
       var pm = (prev && prev.meta && prev.meta.answers) || [];
-      stage.innerHTML = '<div class="sheet letter-sheet">' + Q18.map(function (q, i) {
+      stage.innerHTML = G.scene('<div class="quiz__obj" aria-hidden="true">' + G.art.icon(18, 'float') + '</div><p class="scene__hint">Prends ta plume : cinq questions, et ton année tiendra sur une page.</p>', { cls: 'scene--mini' }) +
+        '<div class="sheet letter-sheet">' + Q18.map(function (q, i) {
         return '<div class="qblock"><p class="kicker">' + q.k + '</p><label class="qblock__q" for="d18q' + i + '">' + q.q + '</label><textarea class="field" id="d18q' + i + '" rows="3" placeholder="' + esc(q.ph) + '">' + esc(pm[i] || '') + '</textarea></div>';
       }).join('') +
         '<label class="kicker" for="d18t">Le titre de ton chapitre (facultatif)</label><input class="field field--script" id="d18t" maxlength="60" placeholder="L’année où…" value="' + esc((prev && prev.meta && prev.meta.title) || '') + '">' +
@@ -236,7 +238,7 @@
           G.$('[data-again]', blk).addEventListener('click', start);
           api.bindKeep(blk, function () { return { id: 'd19-sorciere', kind: 'sorciere', title: 'Ma sorcière du quotidien : ' + r.t, text: r.p + '\n\nMes forces : ' + r.f + '\nMon rituel : ' + r.r, short: r.t }; });
           api.award();
-        });
+        }, 19);
       }
       start();
     }
@@ -298,7 +300,7 @@
           G.$('[data-again]', blk).addEventListener('click', start);
           api.bindKeep(blk, function () { return { id: 'd20-langage', kind: 'langage', title: 'Mon langage intuitif : ' + r.t, text: r.p + '\n\nPour l’explorer :\n' + r.ex.map(function (x) { return '• ' + x; }).join('\n'), short: r.t }; });
           api.award();
-        });
+        }, 20);
       }
       start();
     }
@@ -320,22 +322,25 @@
     hook: 'Le 21 décembre, c’est le solstice d’hiver : la nuit la plus longue de l’année. À partir de demain, la lumière revient. Allume les sept étoiles pour faire se lever le soleil.',
     render: function (stage, api) {
       var lit = {};
-      var hills = '<path d="M0 78 Q14 66 28 74 T56 70 T84 72 T100 68 V100 H0Z" fill="#2d1d13"/><path d="M0 86 Q20 76 40 84 T80 80 T100 84 V100 H0Z" fill="#22160F"/>';
-      var trees = [[8, 80], [12, 82], [86, 78], [91, 80], [70, 82]].map(function (t) { return '<path d="M' + t[0] + ' ' + (t[1] - 10) + 'l3 6h-1.6l2.4 5h-7.6l2.4-5H' + (t[0] - 3) + 'Z" fill="#170f0a"/>'; }).join('');
-      var house = '<g fill="#170f0a"><path d="M44 84v-7l5-4 5 4v7Z"/><path d="M56 85v-5l3.5-3 3.5 3v5Z"/></g><g class="night__win"><rect x="47.6" y="79" width="1.6" height="1.8"/><rect x="58.8" y="81" width="1.4" height="1.6"/></g>';
+      var hills = '<path class="hill" d="M0 78 Q14 66 28 74 T56 70 T84 72 T100 68 V100 H0Z" fill="#2b1b12"/><path class="hill" d="M0 86 Q20 76 40 84 T80 80 T100 84 V100 H0Z" fill="#22160F"/>' +
+        '<path class="hill-l" d="M4 92h10M22 95h14M60 93h18M84 96h10" />';
+      var trees = [[8, 80], [12, 82], [86, 78], [91, 80], [70, 82]].map(function (t) { return '<path class="tree" d="M' + t[0] + ' ' + (t[1] - 10) + 'l3 6h-1.6l2.4 5h-7.6l2.4-5H' + (t[0] - 3) + 'Z"/>'; }).join('');
+      var house = '<g class="tree"><path d="M44 84v-7l5-4 5 4v7Z"/><path d="M56 85v-5l3.5-3 3.5 3v5Z"/></g><g class="night__win"><rect x="47.6" y="79" width="1.6" height="1.8"/><rect x="58.8" y="81" width="1.4" height="1.6"/></g>';
       stage.innerHTML =
         '<div class="night">' +
         '<svg class="night__sky" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-        '<defs><linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0b10"/><stop offset="1" stop-color="#2b1d1a"/></linearGradient>' +
-        '<linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a52"/><stop offset=".55" stop-color="#c98a5a"/><stop offset="1" stop-color="#F6D9A8"/></linearGradient>' +
-        '<radialGradient id="sunG"><stop offset="0" stop-color="#FFF6DF"/><stop offset=".5" stop-color="#F3C98A"/><stop offset="1" stop-color="#F3C98A" stop-opacity="0"/></radialGradient></defs>' +
+        '<defs><linearGradient id="skyN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120c08"/><stop offset="1" stop-color="#2b1b12"/></linearGradient>' +
+        '<linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3022"/><stop offset=".55" stop-color="#A87443"/><stop offset="1" stop-color="#E6C79A"/></linearGradient>' +
+        '<radialGradient id="sunG"><stop offset="0" stop-color="#FBF6EE"/><stop offset=".45" stop-color="#E6C79A"/><stop offset="1" stop-color="#E6C79A" stop-opacity="0"/></radialGradient></defs>' +
+        '<g class="night__orbits"><ellipse cx="50" cy="40" rx="46" ry="34" fill="none" stroke="#D9B47E" stroke-width=".15" stroke-dasharray=".4 1.6"/><ellipse cx="50" cy="40" rx="38" ry="27" fill="none" stroke="#D9B47E" stroke-width=".12"/></g>' +
         '<rect width="100" height="100" fill="url(#skyN)"/><rect class="night__dawn" width="100" height="100" fill="url(#skyD)"/>' +
         '<g class="night__dust">' + Array.apply(null, Array(40)).map(function (_, i) { return '<circle cx="' + ((i * 37) % 100) + '" cy="' + ((i * 53) % 60) + '" r="' + (0.15 + (i % 3) * 0.12) + '" fill="#F5EDE1" opacity="' + (0.3 + (i % 4) * 0.15) + '"/>'; }).join('') + '</g>' +
         '<polyline class="night__line" points="' + STARS.map(function (s) { return s.x + ',' + s.y; }).join(' ') + '" fill="none" stroke="#E6C79A" stroke-width=".3" stroke-dasharray="1 1"/>' +
         '<circle class="night__sun" cx="50" cy="96" r="20" fill="url(#sunG)"/>' +
         hills + trees + house +
         '</svg>' +
-        STARS.map(function (s, i) { return '<button type="button" class="nstar" data-i="' + i + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="Allumer l’étoile : ' + s.n + '"><svg viewBox="0 0 64 64" aria-hidden="true">' + G.star4(32, 32, 28, 'url(#gg)') + '</svg></button>'; }).join('') +
+        '<div class="night__sunimg" aria-hidden="true">' + G.art.icon(21) + '</div>' + G.dust(10) +
+        STARS.map(function (s, i) { return '<button type="button" class="nstar" data-i="' + i + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="Allumer l’étoile : ' + s.n + '"><svg class="eng" viewBox="0 0 64 64" aria-hidden="true"><circle class="h nstar__halo" cx="32" cy="32" r="30"/><path class="l nstar__p" d="M32 4l5 22 22 6-22 6-5 22-5-22-22-6 22-6Z"/><circle class="lt" cx="32" cy="32" r="9"/></svg></button>'; }).join('') +
         '<p class="night__count"><b class="d21-c">0</b> / 7 étoiles</p>' +
         '</div>' +
         '<div class="d21-panel"></div><div class="d21-res"></div>';
@@ -345,7 +350,7 @@
           var i = +b.getAttribute('data-i'), s = STARS[i];
           G.$$('.nstar', stage).forEach(function (x) { x.classList.remove('is-cur'); });
           b.classList.add('is-cur');
-          panel.innerHTML = '<div class="sheet starpanel reveal"><p class="kicker">Étoile ' + (i + 1) + ' · ' + s.n + '</p><label for="d21i">' + s.q + '</label>' +
+          panel.innerHTML = '<div class="sheet starpanel appear"><p class="kicker">Étoile ' + (i + 1) + ' · ' + s.n + '</p><label for="d21i">' + s.q + '</label>' +
             '<div class="row"><input class="field field--script" id="d21i" maxlength="80" value="' + esc(lit[i] || '') + '" placeholder="Quelques mots (facultatif)"><button class="btn btn--gold" type="button" data-light>' + (lit[i] != null ? 'Mettre à jour' : 'Allumer') + '</button></div></div>';
           var inp = G.$('#d21i', panel);
           inp.focus({ preventScroll: true });
@@ -397,15 +402,17 @@
   D[22] = {
     hook: 'Trois portes se dressent devant toi, chacune ouvrant sur une façon différente de vivre 2027. Laquelle as-tu envie de pousser ?',
     render: function (stage, api) {
-      stage.innerHTML = '<div class="tdoors">' + DOORS22.map(function (d, i) {
+      stage.innerHTML = G.scene('<div class="tdoors">' + DOORS22.map(function (d, i) {
         return '<button type="button" class="tdoor" data-i="' + i + '"><span class="tdoor__frame"><span class="tdoor__in" aria-hidden="true">' + G.art.icon(d.ico) + '</span>' +
-          '<span class="tdoor__leaf" aria-hidden="true"><svg viewBox="0 0 100 160"><path d="M2 158V50A48 48 0 0 1 98 50V158Z" fill="' + d.wood + '" stroke="url(#gg)" stroke-width="2.5"/><path d="M14 158V54A36 36 0 0 1 86 54V158" fill="none" stroke="#D9B47E" stroke-opacity=".5"/><circle cx="80" cy="100" r="3.6" fill="url(#gg)"/>' + G.star4(50, 50, 10, '#D9B47E') + '</svg></span></span><b>' + d.n + '</b></button>';
-      }).join('') + '</div><div class="d22-res"></div>';
+          '<span class="tdoor__leaf" aria-hidden="true"><svg class="eng" viewBox="0 0 100 160"><path class="f" style="fill:' + d.wood + '" d="M2 158V50A48 48 0 0 1 98 50V158Z"/><path class="ld" d="M12 158V54A38 38 0 0 1 88 54V158"/><path class="lt" d="M20 158V58A30 30 0 0 1 80 58V158"/>' +
+          '<path class="l" d="M50 34l4 14 14 4-14 4-4 14-4-14-14-4 14-4Z"/><circle class="l" cx="78" cy="104" r="3.5"/><path class="lt" d="M24 124h52M24 140h52"/>' + G.spark(26, 92, 3) + G.spark(74, 80, 3) + '</svg></span></span><b>' + d.n + '</b></button>';
+      }).join('') + '</div><p class="scene__hint">Pousse une porte. Rien ne t’empêche d’ouvrir les trois.</p>', { cls: 'scene--doors' }) + '<div class="d22-res"></div>';
       var out = G.$('.d22-res', stage);
       G.$$('.tdoor', stage).forEach(function (b) {
         b.addEventListener('click', function () {
           var d = DOORS22[+b.getAttribute('data-i')];
           b.classList.add('is-open');
+          G.$('.scene', stage).classList.add('is-lit');
           G.fx.burstAt(b, { count: 20, radius: 90 });
           setTimeout(function () {
             out.innerHTML = '';
@@ -460,8 +467,9 @@
         var out = G.$('.d23-res', stage);
         out.innerHTML = '';
         var blk = G.addBlock(out,
-          '<div class="waxscene"><div class="waxenv"><svg viewBox="0 0 320 210" aria-hidden="true"><rect x="4" y="20" width="312" height="186" rx="6" fill="#efe2cc" stroke="#A87443" stroke-width="1.5"/><path d="M4 206l124-90M316 206l-124-90" stroke="#A87443"/><path class="waxenv__flap" d="M4 22l156 108 156-108" fill="#e9dcc4" stroke="#A87443" stroke-width="1.5"/></svg>' +
-          '<div class="waxseal"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4c6 0 8 4 13 5s9-1 12 3 1 8 3 12 6 6 6 12-4 8-5 13 1 9-3 12-8 1-12 3-6 6-12 6-8-4-13-5-9 1-12-3-1-8-3-12-6-6-6-12 4-8 5-13-1-9 3-12 8-1 12-3 6-6 12-6Z" fill="url(#gw)"/><circle cx="40" cy="40" r="22" fill="none" stroke="#e8b9a0" stroke-opacity=".45"/></svg><span class="waxseal__ico">' + G.art.icon(s.ico) + '</span></div></div></div>' +
+          G.scene('<div class="waxscene"><div class="waxenv"><svg class="eng" viewBox="0 0 320 210" aria-hidden="true"><circle class="h" cx="160" cy="120" r="110"/><rect class="f" x="4" y="20" width="312" height="186" rx="6"/><rect class="ld" x="12" y="28" width="296" height="170" rx="4"/><path class="l" d="M4 206l124-90M316 206l-124-90"/><path class="f2 waxenv__flap" d="M4 22l156 108 156-108Z"/>' + G.spark(30, 180, 4) + G.spark(290, 180, 4) + '</svg>' +
+          '<div class="waxseal"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 4c6 0 8 4 13 5s9-1 12 3 1 8 3 12 6 6 6 12-4 8-5 13 1 9-3 12-8 1-12 3-6 6-12 6-8-4-13-5-9 1-12-3-1-8-3-12-6-6-6-12 4-8 5-13-1-9 3-12 8-1 12-3 6-6 12-6Z" fill="url(#gw)"/><circle cx="40" cy="40" r="23" fill="none" stroke="#F5EDE1" stroke-opacity=".35"/></svg><span class="waxseal__ico">' + G.art.icon(s.ico) + '</span></div>' +
+          '<div class="waxglass" aria-hidden="true">' + G.art.icon(23, 'float') + '</div></div></div>', { cls: 'scene--wax is-lit' }) +
           '<div class="sheet result center"><p class="kicker">Lettre scellée</p><p>Ta lettre est fermée par un cachet ' + s.n.toLowerCase() + '. Elle sera à ouvrir : <b>' + esc(openLabel.toLowerCase()) + '</b>.</p>' +
           '<p>Choisis où la garder : dans tes pages secrètes (elle y restera scellée jusqu’à la date choisie, sur cet appareil), ou en image, à ranger où tu veux.</p>' +
           '<div class="row row--center"><button class="btn btn--gold" type="button" data-keepl>Conserver dans l’application</button><button class="btn btn--ghost" type="button" data-png>Télécharger ma lettre</button></div>' +
@@ -485,19 +493,22 @@
     hook: 'Vingt-quatre portes plus tard, voici le grand coffre. Il t’attendait, que tu aies tout exploré ou seulement quelques pages.',
     render: function (stage, api) {
       var count = G.treasure.count() + (G.treasure.has(24) ? 0 : 1);
-      stage.innerHTML =
+      stage.innerHTML = G.scene(
         '<div class="bigchest">' +
         '<div class="bigchest__rays" aria-hidden="true"></div>' +
         '<div class="bigchest__orbit" aria-hidden="true"></div>' +
-        '<button type="button" class="bigchest__btn" aria-label="Ouvrir le grand coffre de lumière"><svg viewBox="0 0 240 200" aria-hidden="true">' +
-        '<g class="bc-body"><rect x="20" y="92" width="200" height="100" rx="6" fill="#4A3022" stroke="url(#gg)" stroke-width="3"/><path d="M60 92v100M180 92v100" stroke="url(#gg)" stroke-width="5"/><rect x="104" y="92" width="32" height="38" rx="4" fill="url(#gg)" stroke="#7a4f2c"/><circle cx="120" cy="108" r="4" fill="#22160F"/><path d="M120 111v9" stroke="#22160F" stroke-width="3"/></g>' +
-        '<g class="bc-lid"><path d="M20 92V70a40 40 0 0 1 40-40h120a40 40 0 0 1 40 40v22Z" fill="#5b3a25" stroke="url(#gg)" stroke-width="3"/><path d="M60 32v60M180 32v60" stroke="url(#gg)" stroke-width="5"/>' + G.star4(120, 62, 14, 'url(#gg)') + '</g>' +
-        '</svg><span class="bigchest__hint">Touche le coffre</span></button></div>' +
+        '<button type="button" class="bigchest__btn" aria-label="Ouvrir le grand coffre de lumière"><svg class="eng" viewBox="0 0 240 200" aria-hidden="true">' +
+        '<g class="bc-body"><rect class="f" x="20" y="92" width="200" height="100" rx="6"/><rect class="ld" x="28" y="100" width="184" height="84" rx="4"/><path class="l" d="M60 92v100M180 92v100M54 92v100M186 92v100"/>' +
+        '<rect class="f" x="102" y="88" width="36" height="42" rx="5"/><path class="fd" d="M120 100a5 5 0 0 1 3 9l2 11h-10l2-11a5 5 0 0 1 3-9Z"/>' + G.spark(40, 170, 4) + G.spark(200, 170, 4) + '</g>' +
+        '<g class="bc-lid"><path class="f2" d="M20 92V70a40 40 0 0 1 40-40h120a40 40 0 0 1 40 40v22Z"/><path class="ld" d="M28 88V71a33 33 0 0 1 33-33h118a33 33 0 0 1 33 33v17"/><path class="l" d="M60 32v60M180 32v60M54 34v58M186 34v58"/>' +
+        '<path class="l" d="M120 46l5 15 15 5-15 5-5 15-5-15-15-5 15-5Z"/></g>' +
+        '</svg><span class="bigchest__hint">Touche le coffre</span></button></div>', { cls: 'scene--chest' }) +
         '<div class="d24-res"></div>';
       var chest = G.$('.bigchest', stage), btn = G.$('.bigchest__btn', stage), opened = false;
       btn.addEventListener('click', function () {
         if (opened) return; opened = true;
         chest.classList.add('is-open');
+        G.$('.scene', stage).classList.add('is-lit');
         G.fx.burstAt(btn, { count: 60, radius: 220, lift: 120 });
         setTimeout(function () { G.fx.burstAt(btn, { count: 40, radius: 260, lift: 140 }); }, 500);
         // les trésors s'envolent en cercle
@@ -529,7 +540,7 @@
         var y = G.C.calendar.year;
         var christmas = (who ? esc(who) + ', ' : '') + 'merci d’avoir poussé ces portes avec moi. Que tu en aies ouvert trois ou vingt-quatre, chacune comptait. J’espère que ce grimoire t’a offert quelques respirations, quelques sourires, et peut-être une ou deux idées à emporter en ' + (y + 1) + '.\n\nJe te souhaite un Noël doux, lumineux, et exactement à ton image : bruyant ou paisible, en grande tablée ou en douce solitude choisie.' + '\n\nEt surtout, n’oublie pas : la magie de décembre ne s’arrête pas le 25. Elle continue partout où tu choisis de mettre un peu de lumière.';
         var fo = G.C.finalOffer || {};
-        var finalOffer = fo.enabled && (fo.title || fo.text) ? '<aside class="offer reveal"><div class="offer__seal" aria-hidden="true">' + G.art.icon(24) + '</div><p class="kicker">Un dernier cadeau</p>' +
+        var finalOffer = fo.enabled && (fo.title || fo.text) ? '<aside class="offer appear"><div class="offer__seal" aria-hidden="true">' + G.art.icon(24) + '</div><p class="kicker">Un dernier cadeau</p>' +
           (fo.title ? '<h3 class="offer__name">' + esc(fo.title) + '</h3>' : '') + (fo.text ? G.paras(fo.text) : '') +
           (fo.promoCode ? '<p class="promo">Code : <b class="promo__code">' + esc(fo.promoCode) + '</b></p>' : '') +
           (G.hasUrl(fo.url) ? '<div class="row"><a class="btn btn--gold" href="' + esc(fo.url) + '" target="_blank" rel="noopener">' + esc(fo.buttonLabel || 'Découvrir') + '</a></div>' : '') + '</aside>'

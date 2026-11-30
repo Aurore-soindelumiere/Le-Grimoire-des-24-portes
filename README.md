@@ -19,16 +19,31 @@ index.html          Page unique de l’application
 config.js           ⭐ LE fichier à modifier : dates, prix, liens, descriptions, codes promo
 favicon.svg         Icône de l’onglet
 _headers            Réglages de cache pour Cloudflare Pages
-css/style.css       Tout le design (couleurs, animations, mise en page)
+assets/portes/      Les 24 portes illustrées du pack graphique (01-cle.svg … 24-coeur.svg)
+assets/objets/      Les 24 objets magiques à collectionner (mêmes numéros que les portes)
+assets/ornement.svg Ornement du pack (séparateurs de titres)
+assets/galerie.html Galerie de référence du pack (à ouvrir pour tester les portes)
+css/animations.css  Animations du pack (float, glow, flip, reveal, dissolve, spin, flicker)
+css/style.css       Tout le design : scènes, lumière, profondeur, mise en page
 js/core.js          Sauvegarde locale, dates (heure de Paris), effets, fenêtres
-js/art.js           Titres des portes, trésors et leurs significations, illustrations SVG
+js/art.js           Titres des portes, trésors et leurs significations, liens vers le pack
 js/cards.js         Création des images PNG partageables
 js/views.js         Calendrier, coffre, pages secrètes, boutique, Grimoire de mon foyer, données
-js/days-1.js        Portes 1 à 8
+js/days-1.js        Portes 1 à 8 (scènes et contenus)
 js/days-2.js        Portes 9 à 16
 js/days-3.js        Portes 17 à 24
 js/app.js           Introduction, navigation, démarrage
 ```
+
+### Le pack graphique
+
+L’identité visuelle repose sur ton pack : chaque porte du calendrier est l’illustration `assets/portes/NN-….svg` et chaque trésor est l’objet `assets/objets/NN-….svg` du même numéro (porte 1 = clé, porte 2 = cristal… porte 24 = cœur). Les objets apparaissent derrière les portes ouvertes, dans le coffre magique, en tête de chaque porte, dans l’animation de collection et sur les cartes PNG.
+
+Les éléments des mini-jeux (serrure et clés, cartes d’oracle, boussole des territoires, bougie, coffret et ruban, enveloppes et cachets, étagère d’ingrédients, fioles, grimoire verrouillé, roue, ciel du solstice, portes de demain, grand coffre) ont été dessinés dans le même style de gravure dorée, directement dans le code.
+
+**Pour remplacer une illustration**, garde exactement le même nom de fichier : par exemple, dépose une nouvelle version de `assets/objets/07-ruban.svg`. Rien d’autre à modifier.
+
+> Note : l’objet 22 du pack étant une porte, le trésor de la porte 22 s’appelle « La porte de demain » (la seconde clé de ton grimoire, qui ouvre 2027). Tu peux changer ce nom dans `js/art.js` → `G.TREASURES`.
 
 ---
 
