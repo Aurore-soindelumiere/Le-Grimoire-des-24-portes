@@ -54,7 +54,12 @@ window.GRIMOIRE_CONFIG = {
      --------------------------------------------------------------- */
   preview: {
     enabled: true,
-    allowedHosts: ['localhost', '127.0.0.1']
+    allowedHosts: [
+      'localhost',
+      '127.0.0.1',
+      // adresse de test Cloudflare (branche de travail), jamais l'adresse publique
+      'claude-grimoire-24-portes-ap.le-grimoire-des-24-portes.pages.dev'
+    ]
   },
 
   /* ---------------------------------------------------------------
