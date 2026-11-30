@@ -97,7 +97,7 @@ window.GRIMOIRE_CONFIG = {
       short: 'Une lecture personnalisée pour explorer ton propre paysage intérieur.',
       description: '',
       features: [],
-      discoverUrl: '',
+      discoverUrl: 'https://accueil.lessoinsdelumieredaurore.com/coffret-de-lumiere.html',
       bookUrl: '',
       bookLabel: 'Réserver mon ÂmeOscope',
       promoCode: '',

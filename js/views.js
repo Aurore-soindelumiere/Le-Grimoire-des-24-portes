@@ -37,7 +37,7 @@
     var b = '';
     if (G.hasUrl(o.discoverUrl)) b += '<a class="btn btn--ghost" href="' + esc(o.discoverUrl) + '" target="_blank" rel="noopener">' + esc(opts.discoverLabel || 'Découvrir') + '</a>';
     if (G.hasUrl(o.bookUrl)) b += '<a class="btn btn--gold" href="' + esc(o.bookUrl) + '" target="_blank" rel="noopener">' + esc(o.bookLabel || 'Réserver') + '</a>';
-    if (!b && G.hasUrl(G.C.brand.contactUrl) && !opts.noContact) b += '<a class="btn btn--ghost" href="' + esc(G.C.brand.contactUrl) + '" target="_blank" rel="noopener">Visiter mon site</a>';
+    if (!b && G.hasUrl(G.C.brand.contactUrl) && !opts.noContact && o !== G.C.offers.foyer) b += '<a class="btn btn--ghost" href="' + esc(G.C.brand.contactUrl) + '" target="_blank" rel="noopener">Visiter mon site</a>';
     return b;
   };
   function placeholder(label) {
