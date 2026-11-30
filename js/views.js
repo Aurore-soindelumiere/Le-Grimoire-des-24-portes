@@ -37,7 +37,7 @@
     var b = '';
     if (G.hasUrl(o.discoverUrl)) b += '<a class="btn btn--ghost" href="' + esc(o.discoverUrl) + '" target="_blank" rel="noopener">' + esc(opts.discoverLabel || 'Découvrir') + '</a>';
     if (G.hasUrl(o.bookUrl)) b += '<a class="btn btn--gold" href="' + esc(o.bookUrl) + '" target="_blank" rel="noopener">' + esc(o.bookLabel || 'Réserver') + '</a>';
-    if (!b && G.hasUrl(G.C.brand.contactUrl) && !opts.noContact) b += '<a class="btn btn--ghost" href="' + esc(G.C.brand.contactUrl) + '" target="_blank" rel="noopener">Me contacter</a>';
+    if (!b && G.hasUrl(G.C.brand.contactUrl) && !opts.noContact) b += '<a class="btn btn--ghost" href="' + esc(G.C.brand.contactUrl) + '" target="_blank" rel="noopener">Visiter mon site</a>';
     return b;
   };
   function placeholder(label) {
@@ -384,7 +384,7 @@
       '</div>' +
       '<div class="sheet sheet--quiet">' +
       '<h2>À propos des expériences</h2>' +
-      '<p class="small">Les jeux, tirages et quiz de ce grimoire sont des invitations ludiques à la réflexion. Leurs résultats sont générés automatiquement : ce ne sont ni des messages canalisés, ni des diagnostics, ni des prédictions. Ils ne remplacent en aucun cas un avis médical ou psychologique.</p>' +
+      '<p class="small">Les jeux, tirages et quiz de ce grimoire ne remplacent en aucun cas un avis médical ou psychologique.</p>' +
       '<p class="small"><a href="#/intro">Revoir l’introduction</a></p>' +
       '</div>' +
       '</section>';

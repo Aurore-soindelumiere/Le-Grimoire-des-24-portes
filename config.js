@@ -34,9 +34,9 @@ window.GRIMOIRE_CONFIG = {
   brand: {
     name: '',                  // ex. : 'Aurore — Soins de lumière'
     signature: '',             // signature des messages, ex. : 'Aurore'
-    website: '',               // ex. : 'https://www.monsite.fr'
+    website: 'https://accueil.lessoinsdelumieredaurore.com/',
     instagramHandle: '',       // sans le @, ex. : 'mon.compte'
-    contactUrl: ''             // lien de contact général (page contact, mailto:, DM Instagram…)
+    contactUrl: 'https://accueil.lessoinsdelumieredaurore.com/'   // bouton « Visiter mon site », affiché quand une offre n'a pas de lien
   },
 
   /* Partage sur Instagram */
@@ -83,7 +83,7 @@ window.GRIMOIRE_CONFIG = {
       short: '',
       description: '',
       features: [],
-      discoverUrl: '',
+      discoverUrl: 'https://accueil.lessoinsdelumieredaurore.com/coffret-de-lumiere.html',
       bookUrl: '',
       bookLabel: 'Réserver mon coffret',
       promoCode: '',
@@ -111,7 +111,7 @@ window.GRIMOIRE_CONFIG = {
       short: 'Un éclairage sur une question précise qui te tient à cœur.',
       description: '',
       features: [],
-      discoverUrl: '',
+      discoverUrl: 'https://accueil.lessoinsdelumieredaurore.com/guidance',
       bookUrl: '',
       bookLabel: 'Poser ma question',
       promoCode: '',
@@ -125,7 +125,7 @@ window.GRIMOIRE_CONFIG = {
       short: 'Un soin pour revenir à toi et retrouver ton propre espace.',
       description: '',
       features: [],
-      discoverUrl: '',
+      discoverUrl: 'https://retour-a-soi.lessoinsdelumieredaurore.com/',
       bookUrl: '',
       bookLabel: 'Réserver mon soin',
       promoCode: '',
@@ -139,7 +139,7 @@ window.GRIMOIRE_CONFIG = {
       short: 'Un soin pour accompagner en profondeur ce qui demande à se transformer.',
       description: '',
       features: [],
-      discoverUrl: '',
+      discoverUrl: 'https://alchimie-cellulaire.lessoinsdelumieredaurore.com/',
       bookUrl: '',
       bookLabel: 'Réserver mon soin',
       promoCode: '',
@@ -153,7 +153,7 @@ window.GRIMOIRE_CONFIG = {
       short: 'Une séance délicate, pour celles et ceux qui ressentent le besoin d’aller plus loin.',
       description: '',
       features: [],
-      discoverUrl: '',
+      discoverUrl: 'https://contact-defunt.lessoinsdelumieredaurore.com/',
       bookUrl: '',
       bookLabel: 'Réserver une séance',
       promoCode: '',
@@ -191,11 +191,11 @@ window.GRIMOIRE_CONFIG = {
      Passe enabled à true pour l'afficher.
      --------------------------------------------------------------- */
   finalOffer: {
-    enabled: false,
-    title: '',
-    text: '',
-    buttonLabel: 'Découvrir',
-    url: '',
+    enabled: true,
+    title: 'Offrir une carte cadeau',
+    text: 'Envie de faire plaisir à quelqu’un qui compte pour toi ? Mes cartes cadeaux se glissent au pied du sapin comme une petite porte vers un moment pour soi.',
+    buttonLabel: 'Découvrir la carte cadeau',
+    url: 'https://accueil.lessoinsdelumieredaurore.com/#carte-cadeau',
     promoCode: ''
   }
 };
