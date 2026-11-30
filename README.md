@@ -209,6 +209,21 @@ Dans Cloudflare Pages, choisis **Upload assets** et dépose simplement le dossie
 
 ---
 
+### Adresse publique et mises à jour
+
+Le grimoire est publié sur **https://le-grimoire-des-24-portes.pages.dev** (projet Cloudflare Pages relié à la branche `main` de ce dépôt). Chaque modification enregistrée sur `main`, par exemple un lien ajouté dans `config.js`, est republiée automatiquement en une à deux minutes.
+
+### Une application à installer
+
+Le grimoire s’installe comme une application, sans passer par l’App Store ni Google Play :
+
+- **iPhone** : ouvrir le lien dans Safari → bouton Partager → « Sur l’écran d’accueil ».
+- **Android** : ouvrir le lien dans Chrome → bouton « Installer » du grimoire, ou menu → « Installer l’application ».
+
+Il apparaît alors avec sa propre icône (la porte 24 du pack, fichiers dans `icons/`), s’ouvre en plein écran et reste consultable sans connexion. Un encadré « Installer » est proposé sous le calendrier, et dans **Mes données**. Les fichiers concernés sont `manifest.webmanifest` (nom, couleurs, icônes) et `sw.js` (fonctionnement hors ligne).
+
+---
+
 ## 7. Données personnelles et confidentialité
 
 - Tout est stocké **uniquement sur l’appareil** de la personne, dans le stockage local du navigateur. Rien n’est envoyé, à toi ni à personne.
