@@ -94,7 +94,9 @@
     var name = G.name();
     var greet = name ? 'Bonsoir, ' + esc(name) + '.' : 'Bienvenue dans le grimoire.';
     var h = new Date().getHours();
-    if (name) greet = (h >= 5 && h < 18 ? 'Bonjour, ' : 'Bonsoir, ') + esc(name) + '.';
+    var hp = G.time.parts(G.time.now()).hour;
+    var who = name ? ', ' + esc(name) : '';
+    greet = hp < 5 ? 'Encore debout' + who + ' ? Les portes veillent avec toi.' : hp < 12 ? 'Bonjour' + who + '.' : hp < 18 ? 'Bel après-midi' + who + '.' : 'Bonsoir' + who + '.';
 
     var status = '';
     if (phase === 'before' && !G.preview.unlockAll) {
@@ -246,6 +248,7 @@
       return;
     }
     var r = BOARD.doors[n - 1];
+    try { if (navigator.vibrate) navigator.vibrate([18, 40, 28]); } catch (e) {}
     board.style.transformOrigin = ((r[0] + r[2]) / 2 / BOARD.w * 100).toFixed(2) + '% ' + ((r[1] + r[3]) / 2 / BOARD.h * 100).toFixed(2) + '%';
     wrap.classList.add('is-zooming');
     board.classList.add('is-zoom');
