@@ -1,0 +1,515 @@
+/* =====================================================================
+   VUES — calendrier, porte du jour, coffre, pages secrètes,
+   boutique, Grimoire de mon foyer, données
+   ===================================================================== */
+(function () {
+  'use strict';
+  var G = window.G;
+  var esc = G.esc;
+  G.days = G.days || {};
+  G.views = {};
+
+  /* ---------------------------------------------------------------
+     Bloc « offre » réutilisable dans les expériences et la boutique
+     --------------------------------------------------------------- */
+  G.offerButtons = function (o, opts) {
+    opts = opts || {};
+    var b = '';
+    if (G.hasUrl(o.discoverUrl)) b += '<a class="btn btn--ghost" href="' + esc(o.discoverUrl) + '" target="_blank" rel="noopener">' + esc(opts.discoverLabel || 'Découvrir') + '</a>';
+    if (G.hasUrl(o.bookUrl)) b += '<a class="btn btn--gold" href="' + esc(o.bookUrl) + '" target="_blank" rel="noopener">' + esc(o.bookLabel || 'Réserver') + '</a>';
+    if (!b && G.hasUrl(G.C.brand.contactUrl) && !opts.noContact) b += '<a class="btn btn--ghost" href="' + esc(G.C.brand.contactUrl) + '" target="_blank" rel="noopener">Me contacter</a>';
+    return b;
+  };
+  function placeholder(label) {
+    return G.preview.active ? '<p class="todo">À compléter dans config.js : ' + esc(label) + '</p>' : '';
+  }
+  G.placeholder = placeholder;
+
+  G.offer = function (key, intro, opts) {
+    opts = opts || {};
+    var o = G.C.offers[key];
+    if (!o) return '';
+    var price = key === 'foyer' ? foyerPrice(o) : (o.price ? '<span class="offer__price">' + esc(o.price) + '</span>' : '');
+    var btns = G.offerButtons(o);
+    return '<aside class="offer reveal">' +
+      '<div class="offer__seal" aria-hidden="true">' + G.art.icon(opts.icon || 12) + '</div>' +
+      '<p class="kicker">' + esc(opts.kicker || 'Pour aller plus loin') + '</p>' +
+      '<h3 class="offer__name">' + esc(o.name) + (o.badge ? ' <small>' + esc(o.badge) + '</small>' : '') + '</h3>' +
+      (intro ? '<p>' + intro + '</p>' : '') +
+      (o.short ? '<p class="offer__short">' + esc(o.short) + '</p>' : placeholder('offers.' + key + '.short')) +
+      price +
+      promo(o) +
+      '<div class="row">' + btns +
+      (opts.noShopLink ? '' : '<a class="btn btn--text" href="#/' + (key === 'foyer' ? 'foyer' : 'boutique') + '">' + (key === 'foyer' ? 'Voir l’espace dédié' : 'Voir la boutique') + '</a>') +
+      '</div>' + (btns ? '' : placeholder('offers.' + key + '.discoverUrl / bookUrl')) +
+      '</aside>';
+  };
+  function promo(o) {
+    if (!o.promoCode && !o.promoText) return '';
+    return '<p class="promo">' + (o.promoText ? esc(o.promoText) + ' ' : '') + (o.promoCode ? 'Code : <b class="promo__code">' + esc(o.promoCode) + '</b>' : '') + '</p>';
+  }
+  function foyerPrice(o) {
+    if (o.launchPrice) {
+      return '<p class="offer__price">' + (o.price ? '<s>' + esc(o.price) + '</s> ' : '') + esc(o.launchPrice) +
+        (o.launchPriceNote ? ' <small>' + esc(o.launchPriceNote) + '</small>' : '') + '</p>';
+    }
+    return o.price ? '<span class="offer__price">' + esc(o.price) + '</span>' : '';
+  }
+  G.foyerPrice = foyerPrice;
+  G.promo = promo;
+
+  /* Bouton « Conserver dans mes pages secrètes » */
+  G.keepButton = function (label) {
+    return '<button class="btn btn--ghost btn--keep" type="button" data-keep>' + (label || 'Conserver dans mes pages secrètes') + '</button>';
+  };
+
+  /* ---------------------------------------------------------------
+     LES 24 PORTES
+     --------------------------------------------------------------- */
+  var cdTimer = null;
+  G.views.portes = function (main) {
+    var phase = G.time.phase();
+    var today = G.time.today();
+    var count = G.treasure.count();
+    var name = G.name();
+    var greet = name ? 'Bonsoir, ' + esc(name) + '.' : 'Bienvenue dans le grimoire.';
+    var h = new Date().getHours();
+    if (name) greet = (h >= 5 && h < 18 ? 'Bonjour, ' : 'Bonsoir, ') + esc(name) + '.';
+
+    var status = '';
+    if (phase === 'before' && !G.preview.unlockAll) {
+      status = '<div class="countdown" data-cd="door1"><p class="kicker">La première porte s’ouvre dans</p><div class="cd" aria-live="off"></div><p class="small muted">Rendez-vous le 1er décembre à minuit, heure de Paris.</p></div>';
+    } else if (today) {
+      status = '<p class="lead">Aujourd’hui, la <a href="#/porte/' + today + '">porte n° ' + today + '</a> t’attend' + (G.treasure.has(today) ? ' (et tu l’as déjà explorée, bravo).' : '.') + '</p>';
+    } else if (phase === 'after') {
+      status = '<p class="lead">Toutes les portes sont ouvertes. Prends ton temps pour les explorer, dans l’ordre ou dans le désordre.</p>';
+    }
+
+    var doors = '';
+    for (var n = 1; n <= 24; n++) {
+      var open = G.time.isOpen(n);
+      var done = G.treasure.has(n);
+      var state = !open ? 'locked' : done ? 'explored' : 'available';
+      var label = 'Porte ' + n + ' : ' + G.DAYS[n - 1] + (state === 'locked' ? ' — s’ouvre le ' + G.time.doorLabel(n) : state === 'explored' ? ' — explorée' : ' — disponible');
+      doors += '<li class="door door--' + state + (n === today ? ' door--today' : '') + '" style="--i:' + n + '">' +
+        '<button type="button" class="door__btn" data-door="' + n + '" aria-label="' + esc(label) + '">' +
+        '<span class="door__frame">' +
+        '<span class="door__inside" aria-hidden="true"><span class="door__glow"></span>' + G.art.icon(n, 'door__treasure') + '</span>' +
+        '<span class="door__leaf">' + G.art.door(n) + '</span>' +
+        '</span>' +
+        '<span class="door__tag">' + (state === 'locked' ? '<span class="lockico">' + G.art.nav.lock + '</span>' + G.time.doorLabel(n) : state === 'explored' ? 'Explorée' : n === today ? 'Aujourd’hui' : 'À ouvrir') + '</span>' +
+        '</button></li>';
+    }
+
+    var open = G.time.openCount();
+    main.innerHTML =
+      '<section class="page page--wide calendar">' +
+      '<header class="cal-head">' +
+      '<p class="kicker">Calendrier de l’Avent ' + G.C.calendar.year + '</p>' +
+      '<h1 class="display">Les 24 portes</h1>' +
+      G.art.divider() +
+      '<p class="greet">' + greet + '</p>' + status +
+      '<div class="progress" role="group" aria-label="Progression">' +
+      '<div class="progress__bar"><span style="width:' + (count / 24 * 100).toFixed(1) + '%"></span></div>' +
+      '<p class="progress__txt"><b>' + count + '</b> trésor' + (count > 1 ? 's' : '') + ' sur 24 collectionné' + (count > 1 ? 's' : '') +
+      (open && open < 24 ? ' · ' + open + ' porte' + (open > 1 ? 's' : '') + ' ouverte' + (open > 1 ? 's' : '') : '') + '</p>' +
+      '</div>' +
+      '</header>' +
+      '<ol class="doors">' + doors + '</ol>' +
+      '<p class="small muted center cal-foot">Tu arrives en cours de route ? Les portes des jours précédents restent ouvertes : tu peux rattraper ton retard à ton rythme.</p>' +
+      '</section>';
+
+    G.$$('.door__btn', main).forEach(function (b) {
+      b.addEventListener('click', function () { openDoor(+b.getAttribute('data-door'), b); });
+    });
+    startCountdown(main);
+  };
+
+  function startCountdown(main) {
+    clearInterval(cdTimer);
+    var el = G.$('[data-cd] .cd', main);
+    if (!el) return;
+    var target = G.time.doorDate(1);
+    function tick() {
+      var c = G.time.countdown(target);
+      if (c.ms <= 0) { clearInterval(cdTimer); G.router(); return; }
+      el.innerHTML = cdHTML(c);
+    }
+    tick();
+    cdTimer = setInterval(tick, 1000);
+  }
+  G.stopCountdowns = function () { clearInterval(cdTimer); };
+  function cdHTML(c) {
+    function u(v, l) { return '<span><b>' + String(v).padStart(2, '0') + '</b><i>' + l + '</i></span>'; }
+    return u(c.d, 'jours') + u(c.h, 'heures') + u(c.m, 'minutes') + u(c.s, 'secondes');
+  }
+  G.cdHTML = cdHTML;
+
+  function openDoor(n, btn) {
+    var li = btn.parentNode;
+    if (!G.time.isOpen(n)) {
+      li.classList.remove('is-shake'); void li.offsetWidth; li.classList.add('is-shake');
+      G.toast('Patience… cette porte s’ouvrira le ' + G.time.doorLabel(n) + '.');
+      return;
+    }
+    if (!G.motionOK()) { location.hash = '#/porte/' + n; return; }
+    li.classList.add('is-opening');
+    G.fx.burstAt(btn, { count: 22, radius: 90 });
+    setTimeout(function () { location.hash = '#/porte/' + n; }, 850);
+  }
+
+  /* ---------------------------------------------------------------
+     UNE PORTE
+     --------------------------------------------------------------- */
+  G.views.porte = function (main, n) {
+    if (!(n >= 1 && n <= 24)) { location.hash = '#/portes'; return; }
+    if (!G.time.isOpen(n)) {
+      main.innerHTML = '<section class="page"><div class="sheet center">' +
+        '<p class="kicker">Porte n° ' + n + '</p><h1>Pas encore…</h1>' +
+        '<p>Cette porte s’ouvrira le ' + G.time.doorLabel(n) + ' à minuit (heure de Paris). Les bonnes choses arrivent à point.</p>' +
+        '<a class="btn btn--gold" href="#/portes">Retour aux 24 portes</a></div></section>';
+      return;
+    }
+    var day = G.days[n];
+    G.store.state.visited[n] = G.store.state.visited[n] || new Date().toISOString();
+    G.store.persist();
+    var has = G.treasure.has(n);
+    var prev = n > 1 ? '<a class="btn btn--text" href="#/porte/' + (n - 1) + '">← Porte ' + (n - 1) + '</a>' : '<span></span>';
+    var next = n < 24 && G.time.isOpen(n + 1) ? '<a class="btn btn--text" href="#/porte/' + (n + 1) + '">Porte ' + (n + 1) + ' →</a>' : '<span></span>';
+    main.innerHTML =
+      '<article class="page day day--' + n + '">' +
+      '<header class="day-head">' +
+      '<div class="day-head__seal" aria-hidden="true">' + G.art.icon(n) + '</div>' +
+      '<p class="kicker">Porte n° ' + n + ' · ' + G.time.doorLabel(n) + '</p>' +
+      '<h1>' + esc(G.DAYS[n - 1]) + '</h1>' +
+      (day && day.hook ? '<p class="lead">' + day.hook + '</p>' : '') +
+      (has ? '<p class="got"><span>' + G.art.icon(n) + '</span>Trésor déjà obtenu : ' + esc(G.TREASURES[n - 1].name) + '. Tu peux rejouer autant que tu veux.</p>' : '') +
+      '</header>' +
+      '<section class="stage" id="stage"></section>' +
+      '<nav class="day-nav" aria-label="Portes voisines">' + prev + '<a class="btn btn--ghost" href="#/portes">Les 24 portes</a>' + next + '</nav>' +
+      '</article>';
+    var stage = G.$('#stage', main);
+    if (!day) { stage.innerHTML = '<p class="sheet">Cette porte se prépare encore.</p>'; return; }
+    var api = {
+      n: n,
+      stage: stage,
+      award: function () { return G.treasure.award(n); },
+      save: function (o, silent) { o.day = n; return G.pages.save(o, silent); },
+      /* branche un bouton « Conserver » */
+      bindKeep: function (root, getter) {
+        var b = G.$('[data-keep]', root);
+        if (!b) return;
+        b.addEventListener('click', function () {
+          var o = getter();
+          if (!o) return;
+          o.day = n;
+          G.pages.save(o);
+          b.textContent = 'Conservé ✓';
+          b.classList.add('is-done');
+        });
+      }
+    };
+    try { day.render(stage, api); }
+    catch (e) { console.error(e); stage.innerHTML = '<p class="sheet">Un petit sortilège a mal tourné. Recharge la page pour réessayer.</p>'; }
+  };
+
+  /* ---------------------------------------------------------------
+     MON COFFRE MAGIQUE
+     --------------------------------------------------------------- */
+  G.views.coffre = function (main) {
+    var count = G.treasure.count();
+    var items = '';
+    for (var n = 1; n <= 24; n++) {
+      var has = G.treasure.has(n);
+      items += '<li><button type="button" class="slot ' + (has ? 'slot--on' : 'slot--off') + '" data-t="' + n + '" aria-label="' + (has ? esc(G.TREASURES[n - 1].name) : 'Emplacement ' + n + ', trésor non découvert') + '">' +
+        '<span class="slot__ico">' + G.art.icon(n) + '</span>' +
+        '<span class="slot__n">' + n + '</span>' +
+        '</button></li>';
+    }
+    main.innerHTML =
+      '<section class="page page--wide">' +
+      '<header class="cal-head"><p class="kicker">Inventaire</p><h1 class="display">Mon coffre magique</h1>' + G.art.divider() +
+      '<p class="lead">' + (count ? 'Tu as rassemblé <b>' + count + '</b> trésor' + (count > 1 ? 's' : '') + ' sur 24. Touche un objet pour retrouver sa signification.' : 'Ton coffre est encore vide. Chaque porte explorée y dépose un objet unique.') + '</p>' +
+      '<div class="progress"><div class="progress__bar"><span style="width:' + (count / 24 * 100).toFixed(1) + '%"></span></div></div>' +
+      '</header>' +
+      '<div class="chest-wrap"><ol class="slots">' + items + '</ol></div>' +
+      '<p class="small muted center">Pas besoin d’avoir tout collectionné pour ouvrir la porte 24 : le grand coffre de lumière t’attendra quoi qu’il arrive.</p>' +
+      '</section>';
+    G.$$('.slot', main).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var n = +b.getAttribute('data-t');
+        if (G.treasure.has(n)) {
+          var t = G.TREASURES[n - 1];
+          G.modal({
+            title: esc(t.name), className: 'modal--treasure',
+            html: '<div class="tmodal__ico">' + G.art.icon(n) + '</div><p>' + esc(t.meaning) + '</p>' +
+              '<p class="small muted">Obtenu le ' + G.fmtDate(G.store.state.treasures[n]) + ' derrière la porte n° ' + n + ' : « ' + esc(G.DAYS[n - 1]) + ' ».</p>',
+            actions: [{ label: 'Revoir la porte ' + n, onClick: function () { location.hash = '#/porte/' + n; } }, { label: 'Fermer', primary: true }]
+          });
+        } else {
+          var open = G.time.isOpen(n);
+          G.modal({
+            title: 'Un emplacement vide',
+            html: '<p>' + (open ? 'Ce trésor t’attend derrière la porte n° ' + n + '. Elle est déjà ouverte : tu peux aller le chercher.' : 'Ce trésor se cache derrière la porte n° ' + n + ', qui s’ouvrira le ' + G.time.doorLabel(n) + '.') + '</p>',
+            actions: open ? [{ label: 'Plus tard' }, { label: 'Ouvrir la porte ' + n, primary: true, onClick: function () { location.hash = '#/porte/' + n; } }] : [{ label: 'D’accord', primary: true }]
+          });
+        }
+      });
+    });
+  };
+
+  /* ---------------------------------------------------------------
+     MES PAGES SECRÈTES
+     --------------------------------------------------------------- */
+  G.views.pages = function (main) {
+    var list = G.pages.all();
+    var html = list.map(function (p) {
+      var sealed = p.kind === 'futur' && p.meta && p.meta.openDate && G.time.now() < new Date(p.meta.openDate) && !p.meta.opened;
+      return '<article class="spage" data-id="' + esc(p.id) + '">' +
+        '<header><p class="kicker">Porte n° ' + p.day + ' · ' + esc(G.DAYS[p.day - 1] || '') + '</p><h2>' + esc(p.title) + '</h2></header>' +
+        (sealed
+          ? '<div class="spage__sealed"><span class="wax" aria-hidden="true">' + G.star4(32, 32, 14, '#f0c6ad').replace('<path', '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="url(#gw)"/><path') + '</svg></span><p>Lettre scellée jusqu’au ' + G.fmtDate(p.meta.openDate) + '.</p><button class="btn btn--text" type="button" data-unseal>Briser le cachet maintenant</button></div>'
+          : '<div class="spage__text">' + G.nl2br(p.text) + '</div>') +
+        '<footer class="row">' +
+        (sealed ? '' : '<button class="btn btn--text" type="button" data-edit>Modifier</button>') +
+        '<button class="btn btn--text btn--del" type="button" data-del>Supprimer</button>' +
+        '<span class="small muted">Mis à jour le ' + G.fmtDate(p.updatedAt) + '</span></footer>' +
+        '</article>';
+    }).join('');
+    main.innerHTML =
+      '<section class="page">' +
+      '<header class="cal-head"><p class="kicker">Ton carnet personnel</p><h1 class="display">Mes pages secrètes</h1>' + G.art.divider() +
+      '<p class="lead">Ici se rangent les intentions, réponses, lettres et résultats que tu as choisi de conserver. Tu peux les relire, les modifier ou les supprimer.</p></header>' +
+      (list.length ? '<div class="spages">' + html + '</div>' :
+        '<div class="sheet center"><p>Aucune page pour l’instant. Dans chaque porte, le bouton <b>« Conserver dans mes pages secrètes »</b> te permet de garder ce qui compte pour toi.</p><a class="btn btn--gold" href="#/portes">Explorer les portes</a></div>') +
+      '<div class="sheet sheet--quiet center"><p class="small">Ces pages restent uniquement sur cet appareil. Les contenus que tu fais disparaître symboliquement (comme à la porte 9) ne sont jamais enregistrés.</p>' +
+      '<a class="btn btn--ghost" href="#/donnees">Gérer mes données</a></div>' +
+      '</section>';
+
+    G.$$('.spage', main).forEach(function (art) {
+      var id = art.getAttribute('data-id');
+      var del = G.$('[data-del]', art), edit = G.$('[data-edit]', art), unseal = G.$('[data-unseal]', art);
+      del.addEventListener('click', function () {
+        G.confirm('Supprimer cette page ?', '<p>Elle sera effacée définitivement de cet appareil.</p>', 'Supprimer', true).then(function (ok) {
+          if (!ok) return;
+          G.pages.remove(id); G.toast('Page supprimée.'); G.views.pages(main);
+        });
+      });
+      if (unseal) unseal.addEventListener('click', function () {
+        var p = G.pages.get(id); p.meta.opened = true; G.store.persist(); G.views.pages(main);
+      });
+      if (edit) edit.addEventListener('click', function () {
+        var p = G.pages.get(id);
+        var box = G.$('.spage__text', art);
+        box.innerHTML = '<label class="sr-only" for="ed-' + esc(id) + '">Modifier le texte</label><textarea class="field" id="ed-' + esc(id) + '" rows="8">' + esc(p.text) + '</textarea>' +
+          '<div class="row"><button class="btn btn--gold" type="button" data-ok>Enregistrer</button><button class="btn btn--text" type="button" data-cancel>Annuler</button></div>';
+        edit.hidden = true;
+        var ta = G.$('textarea', box);
+        ta.style.height = Math.min(500, ta.scrollHeight + 10) + 'px';
+        ta.focus();
+        G.$('[data-ok]', box).addEventListener('click', function () { G.pages.update(id, ta.value); G.toast('Page modifiée.'); G.views.pages(main); });
+        G.$('[data-cancel]', box).addEventListener('click', function () { G.views.pages(main); });
+      });
+    });
+  };
+
+  /* ---------------------------------------------------------------
+     MES DONNÉES
+     --------------------------------------------------------------- */
+  G.views.donnees = function (main) {
+    var s = G.store.state;
+    var persist = G.store.isPersistent();
+    main.innerHTML =
+      '<section class="page">' +
+      '<header class="cal-head"><p class="kicker">Confidentialité</p><h1 class="display">Mes données</h1>' + G.art.divider() + '</header>' +
+      (persist ? '' : '<div class="sheet sheet--warn"><p><b>Attention :</b> ton navigateur ne permet pas d’enregistrer de données (navigation privée ou stockage bloqué). Ta progression sera perdue en fermant la page.</p></div>') +
+      '<div class="sheet">' +
+      '<h2>Où sont mes données ?</h2>' +
+      '<p>Tout reste <b>sur cet appareil</b>, dans le stockage local de ton navigateur. Rien n’est envoyé sur un serveur, aucun compte n’est créé.</p>' +
+      '<p>En contrepartie, si tu effaces les données de ton navigateur, changes d’appareil ou de navigateur, ta progression et tes pages secrètes peuvent être perdues. Pense à les exporter si tu y tiens.</p>' +
+      '</div>' +
+      '<div class="sheet">' +
+      '<h2>Ton prénom</h2>' +
+      '<form class="row" data-name><label class="sr-only" for="nm">Prénom</label><input class="field field--inline" id="nm" maxlength="40" autocomplete="given-name" placeholder="Ton prénom (facultatif)" value="' + esc(s.name) + '"><button class="btn btn--gold" type="submit">Enregistrer</button></form>' +
+      '</div>' +
+      '<div class="sheet">' +
+      '<h2>Animations</h2>' +
+      '<p>Par défaut, le grimoire suit le réglage « réduire les animations » de ton appareil.</p>' +
+      '<div class="seg" role="radiogroup" aria-label="Animations">' +
+      ['auto|Automatique', 'on|Activées', 'off|Réduites'].map(function (o) {
+        var p = o.split('|');
+        return '<label><input type="radio" name="motion" value="' + p[0] + '"' + (s.settings.motion === p[0] ? ' checked' : '') + '><span>' + p[1] + '</span></label>';
+      }).join('') + '</div></div>' +
+      '<div class="sheet">' +
+      '<h2>Sauvegarder ou restaurer</h2>' +
+      '<p>Télécharge un fichier contenant ta progression, tes trésors et tes pages secrètes. Tu pourras l’importer plus tard, sur ce navigateur ou sur un autre.</p>' +
+      '<div class="row"><button class="btn btn--gold" type="button" data-export>Exporter mes données</button>' +
+      '<label class="btn btn--ghost" for="imp">Importer un fichier</label><input type="file" id="imp" accept="application/json,.json" class="sr-only"></div>' +
+      '</div>' +
+      '<div class="sheet">' +
+      '<h2>Tout recommencer</h2>' +
+      '<p>Efface ta progression, tes trésors, ton prénom et toutes tes pages secrètes de cet appareil.</p>' +
+      '<button class="btn btn--danger" type="button" data-reset>Réinitialiser le grimoire</button>' +
+      '</div>' +
+      '<div class="sheet sheet--quiet">' +
+      '<h2>À propos des expériences</h2>' +
+      '<p class="small">Les jeux, tirages et quiz de ce grimoire sont des invitations ludiques à la réflexion. Leurs résultats sont générés automatiquement : ce ne sont ni des messages canalisés, ni des diagnostics, ni des prédictions. Ils ne remplacent en aucun cas un avis médical ou psychologique.</p>' +
+      '<p class="small"><a href="#/intro">Revoir l’introduction</a></p>' +
+      '</div>' +
+      '</section>';
+
+    G.$('[data-name]', main).addEventListener('submit', function (e) {
+      e.preventDefault();
+      s.name = G.$('#nm', main).value.trim().slice(0, 40);
+      G.store.persist(); G.toast(s.name ? 'Enchantée, ' + s.name + '.' : 'Prénom effacé.');
+    });
+    G.$$('input[name=motion]', main).forEach(function (r) {
+      r.addEventListener('change', function () { s.settings.motion = r.value; G.store.persist(); G.applyMotion(); });
+    });
+    G.$('[data-export]', main).addEventListener('click', function () { G.store.exportJSON(); });
+    G.$('#imp', main).addEventListener('change', function (e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        G.confirm('Importer ce fichier ?', '<p>Les données actuelles de cet appareil seront remplacées par celles du fichier.</p>', 'Importer').then(function (ok) {
+          if (!ok) return;
+          try { G.store.importJSON(rd.result); G.applyMotion(); G.updateNav(); G.toast('Données importées.'); G.views.donnees(main); }
+          catch (err) { G.toast('Ce fichier ne ressemble pas à une sauvegarde du grimoire.'); }
+        });
+      };
+      rd.readAsText(f);
+    });
+    G.$('[data-reset]', main).addEventListener('click', function () {
+      G.confirm('Réinitialiser le grimoire ?', '<p>Ta progression, tes trésors, ton prénom et tes pages secrètes seront <b>définitivement effacés</b> de cet appareil. Tu peux d’abord exporter tes données si tu veux les garder.</p>', 'Tout effacer', true).then(function (ok) {
+        if (!ok) return;
+        G.store.reset(); G.store.persist(); G.updateNav(); G.applyMotion();
+        G.toast('Le grimoire a été réinitialisé.');
+        location.hash = '#/intro';
+      });
+    });
+  };
+
+  /* ---------------------------------------------------------------
+     LA BOUTIQUE ENCHANTÉE
+     --------------------------------------------------------------- */
+  var SHOP = [
+    { key: 'coffret', icon: 17, feat: true },
+    { key: 'foyer', icon: 12 },
+    { key: 'ameoscope', icon: 4 },
+    { key: 'guidance', icon: 8 },
+    { key: 'retour', icon: 13 },
+    { key: 'alchimie', icon: 16 },
+    { key: 'defunt', icon: 11 }
+  ];
+  G.views.boutique = function (main) {
+    var cards = SHOP.map(function (s) {
+      var o = G.C.offers[s.key];
+      if (!o) return '';
+      var price = s.key === 'foyer' ? foyerPrice(o) : (o.price ? '<p class="offer__price">' + esc(o.price) + '</p>' : '');
+      var feats = (o.features || []).filter(Boolean);
+      var btns = G.offerButtons(o);
+      var foyerSoon = s.key === 'foyer' && !foyerLaunched();
+      return '<article class="product' + (s.feat ? ' product--feat' : '') + '">' +
+        '<div class="product__art" aria-hidden="true">' + G.art.icon(s.icon) + '</div>' +
+        '<div class="product__body">' +
+        (o.badge ? '<p class="kicker">' + esc(o.badge) + '</p>' : '') +
+        '<h2>' + esc(o.name) + '</h2>' +
+        (foyerSoon ? '<p class="offer__short">Lancement le ' + G.fmtDate(G.time.parseLocal(o.launchDate)) + '. Les indices t’attendent dans l’espace dédié.</p>' :
+          (o.short ? '<p class="offer__short">' + esc(o.short) + '</p>' : placeholder('offers.' + s.key + '.short')) +
+          (o.description ? G.paras(o.description) : placeholder('offers.' + s.key + '.description')) +
+          (feats.length ? '<ul class="feats">' + feats.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : placeholder('offers.' + s.key + '.features')) +
+          price + promo(o)) +
+        '<div class="row">' + (foyerSoon ? '<a class="btn btn--gold" href="#/foyer">Voir les indices</a>' : btns) + '</div>' +
+        (!foyerSoon && !btns ? placeholder('offers.' + s.key + '.discoverUrl / bookUrl') : '') +
+        '</div></article>';
+    }).join('');
+    main.innerHTML =
+      '<section class="page page--wide">' +
+      '<header class="cal-head"><p class="kicker">Cabinet de curiosités</p><h1 class="display">La boutique enchantée</h1>' + G.art.divider() +
+      '<p class="lead">Les portes du grimoire sont gratuites et le resteront. Si tu as envie d’aller plus loin avec moi, voici mes accompagnements.</p></header>' +
+      '<div class="products">' + cards + '</div>' +
+      '</section>';
+  };
+
+  /* ---------------------------------------------------------------
+     LE GRIMOIRE DE MON FOYER
+     --------------------------------------------------------------- */
+  function foyerLaunched() {
+    var d = G.time.parseLocal(G.C.offers.foyer.launchDate);
+    return !d || G.time.now() >= d || G.preview.unlockAll;
+  }
+  G.foyerLaunched = foyerLaunched;
+  var fTimer = null;
+
+  G.foyerPresentation = function () {
+    var o = G.C.offers.foyer;
+    var feats = (o.features || []).filter(Boolean);
+    return '<div class="foyer-pres reveal">' +
+      '<p class="kicker">' + esc(o.badge || 'Nouvelle application') + '</p>' +
+      '<h2>' + esc(o.name) + '</h2>' +
+      (o.short ? '<p class="lead">' + esc(o.short) + '</p>' : placeholder('offers.foyer.short')) +
+      (o.description ? G.paras(o.description) : placeholder('offers.foyer.description') || '<p>Un grimoire pensé pour faire entrer un peu plus de magie dans ta maison, au fil des jours.</p>') +
+      (feats.length ? '<ul class="feats">' + feats.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : placeholder('offers.foyer.features')) +
+      foyerPrice(o) + promo(o) +
+      '<div class="row row--center">' + G.offerButtons(o, { noContact: true }) + '</div>' +
+      (G.hasUrl(o.bookUrl) || G.hasUrl(o.discoverUrl) ? '' : placeholder('offers.foyer.bookUrl (lien d’achat)')) +
+      '</div>';
+  };
+
+  G.views.foyer = function (main) {
+    clearInterval(fTimer);
+    var o = G.C.offers.foyer;
+    var launched = foyerLaunched();
+    var launch = G.time.parseLocal(o.launchDate);
+    var hints = (o.hints || []).filter(Boolean);
+    var top = '<header class="cal-head"><p class="kicker">' + (launched ? 'Enfin ouvert' : 'Bientôt') + '</p><h1 class="display">' + esc(o.name) + '</h1>' + G.art.divider() + '</header>';
+    if (!launched) {
+      var unlockedHints = hints.map(function (h, i) {
+        // un indice se dévoile à intervalles réguliers avant le lancement
+        return '<li class="hint"><span class="hint__n">Indice ' + (i + 1) + '</span><p>' + esc(h) + '</p></li>';
+      }).join('');
+      main.innerHTML = '<section class="page">' + top +
+        '<div class="foyer-book" aria-hidden="true">' + G.closedBook() + '</div>' +
+        '<div class="countdown"><p class="kicker">Ouverture dans</p><div class="cd" id="fcd"></div><p class="small muted">Le ' + G.fmtDate(launch) + ', heure de Paris.</p></div>' +
+        '<div class="sheet"><h2 class="center">Les indices</h2><p class="center muted">Je ne peux pas encore tout te dire… mais je peux te laisser quelques miettes.</p><ol class="hints">' + unlockedHints + '</ol></div>' +
+        '</section>';
+      var el = G.$('#fcd', main);
+      var tick = function () {
+        var c = G.time.countdown(launch);
+        if (c.ms <= 0) { clearInterval(fTimer); G.views.foyer(main); return; }
+        el.innerHTML = cdHTML(c);
+      };
+      tick(); fTimer = setInterval(tick, 1000);
+      return;
+    }
+    main.innerHTML = '<section class="page">' + top +
+      '<div class="foyer-book foyer-book--open" aria-hidden="true">' + G.openBook() + '</div>' +
+      '<div class="sheet">' + G.foyerPresentation() + '</div>' +
+      '</section>';
+  };
+  G.stopFoyer = function () { clearInterval(fTimer); };
+
+  /* Livres illustrés */
+  G.closedBook = function () {
+    return '<svg viewBox="0 0 240 300" class="book-svg"><defs><linearGradient id="cov" x1="0" x2="1"><stop offset="0" stop-color="#3a2519"/><stop offset=".5" stop-color="#5b3a25"/><stop offset="1" stop-color="#3a2519"/></linearGradient></defs>' +
+      '<rect x="34" y="20" width="186" height="262" rx="8" fill="#e9dcc4"/><path d="M40 274h176" stroke="#c9b48f" stroke-width="2"/><path d="M40 268h176" stroke="#c9b48f"/>' +
+      '<rect x="22" y="14" width="190" height="262" rx="10" fill="url(#cov)" stroke="#A87443" stroke-width="2"/>' +
+      '<rect x="36" y="28" width="162" height="234" rx="6" fill="none" stroke="#D9B47E" stroke-width="1.2"/>' +
+      '<rect x="42" y="34" width="150" height="222" rx="4" fill="none" stroke="#D9B47E" stroke-opacity=".45" stroke-width=".8"/>' +
+      '<g transform="translate(117 120)"><circle r="40" fill="none" stroke="#D9B47E" stroke-width="1"/><circle r="33" fill="none" stroke="#D9B47E" stroke-opacity=".5" stroke-dasharray="2 4"/>' +
+      G.star4(0, 0, 24, 'url(#gg)') + '</g>' +
+      '<path d="M84 200h66M94 210h46" stroke="#D9B47E" stroke-width="1.2"/>' +
+      '<path d="M36 50c14 0 14-14 14-14M198 50c-14 0-14-14-14-14M36 240c14 0 14 14 14 14M198 240c-14 0-14 14-14 14" fill="none" stroke="#D9B47E"/>' +
+      '<rect x="196" y="126" width="30" height="40" rx="4" fill="url(#gg)" stroke="#7a4f2c"/><circle cx="211" cy="142" r="4" fill="#22160F"/><path d="M211 145v9" stroke="#22160F" stroke-width="2.6"/>' +
+      '</svg>';
+  };
+  G.openBook = function () {
+    return '<svg viewBox="0 0 360 240" class="book-svg"><path d="M180 40C140 20 70 18 20 30v180c50-12 120-10 160 10Z" fill="#FBF6EE" stroke="#A87443" stroke-width="1.5"/>' +
+      '<path d="M180 40c40-20 110-22 160-10v180c-50-12-120-10-160 10Z" fill="#F5EDE1" stroke="#A87443" stroke-width="1.5"/>' +
+      '<path d="M180 40v180" stroke="#A87443" stroke-width="1.2"/>' +
+      '<g stroke="#c9b48f" stroke-width="1.4">' + [70, 88, 106, 124, 142, 160].map(function (y) { return '<path d="M42 ' + y + 'q60-8 120 0"/><path d="M198 ' + y + 'q60-8 120 0"/>'; }).join('') + '</g>' +
+      '<g transform="translate(100 190)">' + G.star4(0, 0, 10, '#D9B47E') + '</g><g transform="translate(260 190)">' + G.star4(0, 0, 10, '#D9B47E') + '</g>' +
+      '</svg>';
+  };
+})();

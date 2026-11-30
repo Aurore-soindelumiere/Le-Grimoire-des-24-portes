@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Le Grimoire des 24 portes</title>
+  <meta name="description" content="Le Grimoire des 24 portes — un calendrier de l’Avent interactif. Un décembre un peu moins ordinaire, un peu plus magique.">
+  <meta name="theme-color" content="#22160F">
+  <meta property="og:title" content="Le Grimoire des 24 portes">
+  <meta property="og:description" content="Un décembre un peu moins ordinaire, un peu plus magique.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Dégradés partagés par toutes les illustrations -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+    <defs>
+      <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F6E3BC"/>
+        <stop offset=".45" stop-color="#D9B47E"/>
+        <stop offset="1" stop-color="#A87443"/>
+      </linearGradient>
+      <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#FBF6EE"/>
+        <stop offset="1" stop-color="#E6C79A"/>
+      </linearGradient>
+      <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9a3b2c"/>
+        <stop offset="1" stop-color="#5e1f17"/>
+      </linearGradient>
+      <radialGradient id="gs" cx=".38" cy=".35" r=".7">
+        <stop offset="0" stop-color="#FFFDF7"/>
+        <stop offset=".45" stop-color="#E6C79A"/>
+        <stop offset="1" stop-color="#A87443"/>
+      </radialGradient>
+      <linearGradient id="gwood" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".25"/>
+        <stop offset=".5" stop-color="#fff" stop-opacity=".06"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".3"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <div id="preview-bar" hidden></div>
+
+  <header class="topbar" id="topbar" hidden>
+    <a class="topbar__brand" href="#/portes" aria-label="Retour aux 24 portes">
+      <span class="topbar__title">Le Grimoire <em>des</em> 24 portes</span>
+    </a>
+    <a class="topbar__link" href="#/donnees">Mes données</a>
+  </header>
+
+  <main id="main" tabindex="-1" aria-live="polite"></main>
+
+  <nav class="nav" id="nav" aria-label="Navigation principale" hidden>
+    <a href="#/portes" data-nav="portes"><span class="nav__ico" data-ico="door"></span><span>Les 24 portes</span></a>
+    <a href="#/coffre" data-nav="coffre"><span class="nav__ico" data-ico="chest"></span><span>Mon coffre</span><b class="nav__badge" id="nav-count"></b></a>
+    <a href="#/pages" data-nav="pages"><span class="nav__ico" data-ico="pages"></span><span>Pages secrètes</span></a>
+    <a href="#/boutique" data-nav="boutique"><span class="nav__ico" data-ico="shop"></span><span>Boutique</span></a>
+    <a href="#/foyer" data-nav="foyer"><span class="nav__ico" data-ico="book"></span><span>Mon foyer</span></a>
+  </nav>
+
+  <div id="intro" class="intro" hidden></div>
+  <div id="overlay-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p style="padding:2rem;color:#F5EDE1;font-family:Georgia,serif">Le Grimoire des 24 portes a besoin de JavaScript pour s’ouvrir.</p></noscript>
+
+  <script src="config.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/days-1.js"></script>
+  <script src="js/days-2.js"></script>
+  <script src="js/days-3.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+/* =====================================================================
+   LE GRIMOIRE DES 24 PORTES — FICHIER DE CONFIGURATION
+   ---------------------------------------------------------------------
+   C'est le SEUL fichier à modifier pour :
+   - changer les dates,
+   - renseigner tes prix, tes liens de découverte et de réservation,
+   - compléter les descriptions de tes offres,
+   - ajouter un code promo ou une offre finale.
+
+   Règles simples :
+   - Garde les guillemets autour des textes : 'mon texte'.
+   - Si ton texte contient une apostrophe, écris-la ’ (apostrophe typographique)
+     ou précède-la d'une barre oblique : 'l\'offre'.
+   - Un lien vide ('') = le bouton correspondant est automatiquement masqué.
+   - Les liens doivent commencer par https:// (ou mailto: / tel:).
+   ===================================================================== */
+
+window.GRIMOIRE_CONFIG = {
+
+  /* ---------------------------------------------------------------
+     CALENDRIER
+     Les portes s'ouvrent à minuit (heure de Paris), du 1er au 24
+     du mois indiqué. Les portes passées restent toujours accessibles.
+     --------------------------------------------------------------- */
+  calendar: {
+    year: 2026,
+    month: 12,                 // 12 = décembre
+    timeZone: 'Europe/Paris'
+  },
+
+  /* ---------------------------------------------------------------
+     TON IDENTITÉ (tout est facultatif : un champ vide est masqué)
+     --------------------------------------------------------------- */
+  brand: {
+    name: '',                  // ex. : 'Aurore — Soins de lumière'
+    signature: '',             // signature des messages, ex. : 'Aurore'
+    website: '',               // ex. : 'https://www.monsite.fr'
+    instagramHandle: '',       // sans le @, ex. : 'mon.compte'
+    contactUrl: ''             // lien de contact général (page contact, mailto:, DM Instagram…)
+  },
+
+  /* Partage sur Instagram */
+  share: {
+    hashtag: '#LeGrimoireDes24Portes'
+  },
+
+  /* ---------------------------------------------------------------
+     MODE PRÉVISUALISATION
+     Permet de tester toutes les portes avant le 1er décembre.
+     Il ne fonctionne QUE sur les adresses listées dans allowedHosts
+     (ton ordinateur). Sur ton site public, il est ignoré.
+     Utilisation : ouvre  http://localhost:8000/?preview=1
+     ou            http://localhost:8000/?preview=1&date=2026-12-10
+     --------------------------------------------------------------- */
+  preview: {
+    enabled: true,
+    allowedHosts: ['localhost', '127.0.0.1']
+  },
+
+  /* ---------------------------------------------------------------
+     TES OFFRES
+     - price : texte libre affiché tel quel ('125 €', 'à partir de 49 €'…)
+     - short : accroche d'une phrase
+     - description : présentation (paragraphes séparés par \n\n)
+     - features : liste de points forts, ex. : ['Point 1', 'Point 2']
+     - discoverUrl : bouton « Découvrir »
+     - bookUrl : bouton « Réserver » (ou « Commander »)
+     - promoCode / promoText : facultatifs
+     Les accroches proposées ci-dessous restent volontairement
+     générales : relis-les et ajuste-les à ta façon de travailler.
+     --------------------------------------------------------------- */
+  offers: {
+
+    coffret: {
+      name: 'Le Coffret de lumière',
+      badge: 'Offre spéciale de Noël',
+      price: '',
+      short: '',
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',
+      bookLabel: 'Réserver mon coffret',
+      promoCode: '',
+      promoText: ''
+    },
+
+    ameoscope: {
+      name: 'ÂmeOscope',
+      badge: 'Lecture approfondie',
+      price: '125 €',
+      short: 'Une lecture personnalisée pour explorer ton propre paysage intérieur.',
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',
+      bookLabel: 'Réserver mon ÂmeOscope',
+      promoCode: '',
+      promoText: ''
+    },
+
+    guidance: {
+      name: 'Guidance ciblée',
+      badge: 'Une question, une réponse',
+      price: '15 €',
+      short: 'Un éclairage sur une question précise qui te tient à cœur.',
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',
+      bookLabel: 'Poser ma question',
+      promoCode: '',
+      promoText: ''
+    },
+
+    retour: {
+      name: 'Retour à soi',
+      badge: 'Soin énergétique',
+      price: '115 €',
+      short: 'Un soin pour revenir à toi et retrouver ton propre espace.',
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',
+      bookLabel: 'Réserver mon soin',
+      promoCode: '',
+      promoText: ''
+    },
+
+    alchimie: {
+      name: 'Alchimie Cellulaire',
+      badge: 'Soin énergétique',
+      price: '180 €',
+      short: 'Un soin pour accompagner en profondeur ce qui demande à se transformer.',
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',
+      bookLabel: 'Réserver mon soin',
+      promoCode: '',
+      promoText: ''
+    },
+
+    defunt: {
+      name: 'Contact défunt',
+      badge: 'Séance médiumnique',
+      price: '99 €',
+      short: 'Une séance délicate, pour celles et ceux qui ressentent le besoin d’aller plus loin.',
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',
+      bookLabel: 'Réserver une séance',
+      promoCode: '',
+      promoText: ''
+    },
+
+    foyer: {
+      name: 'Le Grimoire de mon foyer',
+      badge: 'Nouvelle application',
+      price: '',                         // tarif normal, ex. : '29 €'
+      launchPrice: '',                   // tarif de lancement facultatif, ex. : '19 €'
+      launchPriceNote: '',               // ex. : 'jusqu’au 31 décembre'
+      short: '',                         // accroche d'une phrase
+      description: '',
+      features: [],
+      discoverUrl: '',
+      bookUrl: '',                       // lien d'achat
+      bookLabel: 'Ouvrir mon Grimoire de mon foyer',
+      promoCode: '',
+      promoText: '',
+      // Date et heure de lancement (heure de Paris), format AAAA-MM-JJTHH:MM
+      launchDate: '2026-12-12T00:00',
+      // Indices affichés avant le lancement (modifiables à volonté)
+      hints: [
+        'Il ne se lit pas d’une traite : il se feuillette au fil des jours.',
+        'Son nom te donne déjà un indice sur la pièce où il aime vivre.',
+        'Il a été pensé pour les foyers qui ont envie d’un peu plus de magie au quotidien.',
+        'Il tiendra dans ta poche… enfin, dans ton téléphone.'
+      ]
+    }
+  },
+
+  /* ---------------------------------------------------------------
+     OFFRE FINALE (porte 24) — facultative
+     Passe enabled à true pour l'afficher.
+     --------------------------------------------------------------- */
+  finalOffer: {
+    enabled: false,
+    title: '',
+    text: '',
+    buttonLabel: 'Découvrir',
+    url: '',
+    promoCode: ''
+  }
+};
