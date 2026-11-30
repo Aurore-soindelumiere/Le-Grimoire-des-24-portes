@@ -138,12 +138,14 @@
       '</header>' +
       '<div class="cabinet">' + G.dust(18) + '<ol class="doors">' + doors + '</ol></div>' +
       '<p class="small muted center cal-foot">Tu arrives en cours de route ? Les portes des jours précédents restent ouvertes : tu peux rattraper ton retard à ton rythme.</p>' +
+      '<div data-install-slot></div>' +
       '</section>';
 
     G.$$('.door__btn', main).forEach(function (b) {
       b.addEventListener('click', function () { openDoor(+b.getAttribute('data-door'), b); });
     });
     startCountdown(main);
+    if (G.installCard) G.installCard(G.$('[data-install-slot]', main));
   };
 
   function startCountdown(main) {
@@ -371,6 +373,11 @@
       '<label class="btn btn--ghost" for="imp">Importer un fichier</label><input type="file" id="imp" accept="application/json,.json" class="sr-only"></div>' +
       '</div>' +
       '<div class="sheet">' +
+      '<h2>Le grimoire sur ton écran d’accueil</h2>' +
+      '<p>Installe le grimoire comme une application : il aura sa propre icône et s’ouvrira en plein écran, sans la barre du navigateur.</p>' +
+      '<button class="btn btn--gold" type="button" data-install>Installer le grimoire</button>' +
+      '</div>' +
+      '<div class="sheet">' +
       '<h2>Tout recommencer</h2>' +
       '<p>Efface ta progression, tes trésors, ton prénom et toutes tes pages secrètes de cet appareil.</p>' +
       '<button class="btn btn--danger" type="button" data-reset>Réinitialiser le grimoire</button>' +
@@ -391,6 +398,7 @@
       r.addEventListener('change', function () { s.settings.motion = r.value; G.store.persist(); G.applyMotion(); });
     });
     G.$('[data-export]', main).addEventListener('click', function () { G.store.exportJSON(); });
+    G.$('[data-install]', main).addEventListener('click', function () { G.doInstall(); });
     G.$('#imp', main).addEventListener('change', function (e) {
       var f = e.target.files[0];
       if (!f) return;

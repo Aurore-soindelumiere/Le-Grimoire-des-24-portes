@@ -1,0 +1,19 @@
+{
+  "name": "Le Grimoire des 24 portes",
+  "short_name": "Grimoire",
+  "description": "Un décembre un peu moins ordinaire, un peu plus magique. Calendrier de l’Avent interactif.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#22160F",
+  "theme_color": "#22160F",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

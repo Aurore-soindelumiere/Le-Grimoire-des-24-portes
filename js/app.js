@@ -129,6 +129,53 @@
   }
 
   /* ---------------------------------------------------------------
+     Application installable (écran d'accueil)
+     --------------------------------------------------------------- */
+  var ua = navigator.userAgent || '';
+  G.install = {
+    prompt: null,
+    standalone: (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true,
+    ios: /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  };
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    G.install.prompt = e;
+  });
+  window.addEventListener('appinstalled', function () {
+    G.install.standalone = true;
+    var c = document.querySelector('.install'); if (c) c.remove();
+    G.toast('Le grimoire est installé sur ton écran d’accueil.');
+  });
+  G.doInstall = function () {
+    if (G.install.standalone) { G.toast('Le grimoire est déjà installé sur cet appareil.'); return; }
+    if (G.install.prompt) {
+      var p = G.install.prompt; G.install.prompt = null;
+      p.prompt();
+      return;
+    }
+    var how = G.install.ios
+      ? '<ol class="steps"><li>Ouvre le grimoire dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>.</li></ol>'
+      : '<ol class="steps"><li>Ouvre le menu de ton navigateur (les trois points, en haut à droite).</li><li>Choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li><li>Confirme : l’icône du grimoire apparaît avec tes autres applications.</li></ol>';
+    G.modal({ title: 'Installer le grimoire', html: '<p>En deux gestes, le grimoire rejoint tes applications et s’ouvre en plein écran.</p>' + how + '<p class="small muted">Tes trésors et tes pages secrètes restent les mêmes : ils sont gardés sur ce téléphone.</p>', actions: [{ label: 'Compris', primary: true }] });
+  };
+  G.installCard = function (slot) {
+    if (!slot || G.install.standalone) return;
+    try { if (localStorage.getItem('grimoire24:install-hide')) return; } catch (e) {}
+    slot.innerHTML = '<div class="install appear"><img src="icons/icon-192.png" alt="" width="52" height="52">' +
+      '<div class="install__txt"><b>Garde le grimoire sur ton téléphone</b><span>Une icône sur ton écran d’accueil, et il s’ouvre en plein écran.</span></div>' +
+      '<button class="btn btn--gold" type="button" data-install>Installer</button>' +
+      '<button class="install__x" type="button" aria-label="Masquer ce message">×</button></div>';
+    G.$('[data-install]', slot).addEventListener('click', G.doInstall);
+    G.$('.install__x', slot).addEventListener('click', function () {
+      try { localStorage.setItem('grimoire24:install-hide', '1'); } catch (e) {}
+      slot.innerHTML = '';
+    });
+  };
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  /* ---------------------------------------------------------------
      Démarrage
      --------------------------------------------------------------- */
   function boot() {
