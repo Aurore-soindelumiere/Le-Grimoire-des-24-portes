@@ -111,15 +111,14 @@
       var done = G.treasure.has(n);
       var state = !open ? 'locked' : done ? 'explored' : 'available';
       var label = 'Porte ' + n + ' : ' + G.DAYS[n - 1] + (state === 'locked' ? ' — s’ouvre le ' + G.time.doorLabel(n) : state === 'explored' ? ' — explorée' : ' — disponible');
-      doors += '<li class="door door--' + state + (n === today ? ' door--today' : '') + '" style="--i:' + n + '">' +
-        '<button type="button" class="door__btn" data-door="' + n + '" aria-label="' + esc(label) + '">' +
-        '<span class="door__frame">' +
-        '<span class="door__base">' + G.art.doorPic(n) + '</span>' +
-        '<span class="door__inside" aria-hidden="true"><span class="door__light"></span>' + G.art.treasurePic(n, 'door__treasure') + '</span>' +
-        '<span class="door__leaf" aria-hidden="true">' + G.art.doorPic(n) + '</span>' +
-        (state === 'locked' ? '<span class="door__seal" aria-hidden="true">' + G.art.nav.lock + '</span>' : '') +
-        '</span>' +
-        '<span class="door__tag">' + (state === 'locked' ? G.time.doorLabel(n) : state === 'explored' ? 'Explorée' : n === today ? 'Aujourd’hui' : 'À ouvrir') + '</span>' +
+      var r = BOARD.doors[n - 1], bw = BOARD.w, bh = BOARD.h;
+      var w = r[2] - r[0], h = r[3] - r[1];
+      doors += '<li class="bdoor bdoor--' + state + (n === today ? ' bdoor--today' : '') + '" style="--i:' + n + ';left:' + (r[0] / bw * 100).toFixed(3) + '%;top:' + (r[1] / bh * 100).toFixed(3) + '%;width:' + (w / bw * 100).toFixed(3) + '%;height:' + (h / bh * 100).toFixed(3) + '%">' +
+        '<button type="button" class="bdoor__btn" data-door="' + n + '" aria-label="' + esc(label) + '">' +
+        '<span class="bdoor__inside" aria-hidden="true"><span class="door__light"></span>' + G.art.treasurePic(n, 'bdoor__treasure') + '</span>' +
+        '<span class="bdoor__leaf" aria-hidden="true" style="background-size:' + (bw / w * 100).toFixed(2) + '% ' + (bh / h * 100).toFixed(2) + '%;background-position:' + (r[0] / (bw - w) * 100).toFixed(3) + '% ' + (r[1] / (bh - h) * 100).toFixed(3) + '%"></span>' +
+        (state === 'locked' ? '<span class="bdoor__lock" aria-hidden="true">' + G.art.nav.lock + '</span>' : '') +
+        (n === today && state !== 'explored' ? '<span class="bdoor__star" aria-hidden="true"></span>' : '') +
         '</button></li>';
     }
 
@@ -141,13 +140,17 @@
       '<div class="facade__garland" aria-hidden="true"></div>' +
       (G.orn ? G.orn.lantern('facade__lantern facade__lantern--l') + G.orn.lantern('facade__lantern facade__lantern--r') : '') +
       '<div class="facade__crest" aria-hidden="true"><svg viewBox="0 0 120 60"><defs><linearGradient id="fcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE7B8"/><stop offset=".5" stop-color="#D9B47E"/><stop offset="1" stop-color="#9C6A3A"/></linearGradient></defs><path d="M60 4l5 18 18 5-18 5-5 18-5-18-18-5 18-5Z" fill="url(#fcg)"/><path d="M60 14l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z" fill="#FFF6DD" opacity=".7"/><path d="M8 40c20 0 30-8 42-14M112 40c-20 0-30-8-42-14" fill="none" stroke="url(#fcg)" stroke-width="1.4"/></svg></div>' +
-      '<ol class="doors">' + doors + '</ol>' +
+      '<div class="board-wrap"><div class="board" style="--board:url(' + G.art.abs(BOARD.src) + ')">' +
+      '<img class="board__img" src="' + BOARD.src + '" width="' + BOARD.w + '" height="' + BOARD.h + '" alt="" fetchpriority="high">' +
+      '<ol class="board__doors">' + doors + '</ol>' +
+      '</div><div class="board__flash" aria-hidden="true"></div></div>' +
+      '<p class="board__legend"><span><i class="lg lg--today"></i>Porte du jour</span><span><i class="lg lg--open"></i>À ouvrir</span><span><i class="lg lg--lock"></i>Bientôt</span></p>' +
       '</div>' +
       '<p class="small muted center cal-foot">Tu arrives en cours de route ? Les portes des jours précédents restent ouvertes : tu peux rattraper ton retard à ton rythme.</p>' +
       '<div data-install-slot></div>' +
       '</section>';
 
-    G.$$('.door__btn', main).forEach(function (b) {
+    G.$$('.door__btn, .bdoor__btn', main).forEach(function (b) {
       b.addEventListener('click', function () { openDoor(+b.getAttribute('data-door'), b); });
     });
     startCountdown(main);
@@ -174,6 +177,16 @@
   }
   G.cdHTML = cdHTML;
 
+  /* Le calendrier illustré : une seule image et l'emplacement de chaque battant (en pixels de l'image) */
+  var BOARD = {
+    src: 'assets/illustre/calendrier.jpg', w: 703, h: 759,
+    doors: [
+      [30, 64, 106, 195], [144, 50, 218, 195], [257, 48, 334, 193], [375, 54, 453, 194], [494, 49, 567, 194], [604, 64, 679, 194],
+      [31, 224, 106, 350], [144, 231, 218, 350], [258, 220, 334, 350], [374, 224, 450, 350], [489, 228, 567, 352], [600, 222, 680, 350],
+      [32, 389, 111, 516], [151, 381, 225, 518], [267, 386, 342, 513], [375, 389, 455, 519], [485, 386, 567, 516], [600, 391, 675, 516],
+      [32, 556, 111, 699], [145, 551, 225, 704], [261, 560, 336, 698], [370, 554, 450, 704], [488, 554, 570, 706], [603, 556, 679, 701]
+    ]
+  };
   function openDoor(n, btn) {
     var li = btn.parentNode;
     if (!G.time.isOpen(n)) {
@@ -182,10 +195,22 @@
       return;
     }
     if (!G.motionOK()) { location.hash = '#/porte/' + n; return; }
-    li.classList.add('is-opening');
-    li.classList.remove('door--today');
-    G.fx.burstAt(btn, { count: 26, radius: 100 });
-    setTimeout(function () { location.hash = '#/porte/' + n; }, 950);
+    var board = li.closest('.board');
+    var wrap = board ? board.parentNode : null;
+    li.classList.remove('bdoor--today');
+    if (!board) {
+      li.classList.add('is-opening');
+      G.fx.burstAt(btn, { count: 26, radius: 100 });
+      setTimeout(function () { location.hash = '#/porte/' + n; }, 950);
+      return;
+    }
+    var r = BOARD.doors[n - 1];
+    board.style.transformOrigin = ((r[0] + r[2]) / 2 / BOARD.w * 100).toFixed(2) + '% ' + ((r[1] + r[3]) / 2 / BOARD.h * 100).toFixed(2) + '%';
+    wrap.classList.add('is-zooming');
+    board.classList.add('is-zoom');
+    setTimeout(function () { li.classList.add('is-opening'); }, 650);
+    setTimeout(function () { G.fx.burstAt(btn, { count: 40, radius: 140, lift: 60 }); }, 1000);
+    setTimeout(function () { location.hash = '#/porte/' + n; }, 1750);
   }
 
   /* ---------------------------------------------------------------

@@ -334,3 +334,64 @@ body.in-intro #ambient { z-index: 95; }
   .facade { margin-top: 40px; }
 }
 @media (max-width: 370px) { .topbar__title { font-size: 1rem; } .topbar__link { font-size: .6rem; letter-spacing: .08em; } }
+
+/* =================================================================
+   LE CALENDRIER ILLUSTRÉ : une seule image, 24 battants qui s'ouvrent
+   ================================================================= */
+.board-wrap { position: relative; z-index: 1; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(160, 112, 60, .55), 0 18px 34px -18px rgba(60, 30, 10, .7); background: #efe2c9; }
+.board { position: relative; aspect-ratio: 703 / 759; transform-origin: 50% 50%; transition: transform 1.15s cubic-bezier(.6, 0, .25, 1), filter 1s; }
+.board.is-zoom { transform: scale(2.7); filter: saturate(1.1); }
+.board__img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.board__doors { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.board__flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(255, 250, 230, .95), rgba(255, 215, 140, .6) 35%, transparent 70%); transition: opacity .7s ease .9s; }
+.board-wrap.is-zooming .board__flash { opacity: 1; }
+.bdoor { position: absolute; perspective: 420px; animation: g-appear .8s var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
+.bdoor__btn { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bdoor__btn::before { content: ""; position: absolute; inset: -8px -14px; }
+.bdoor__btn:focus-visible { outline: 2px solid #fff3d4; outline-offset: 2px; border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px; }
+.bdoor__inside, .bdoor__leaf { position: absolute; inset: 0; border-radius: 50% 50% 5% 5% / 30% 30% 3% 3%; }
+.bdoor__inside {
+  z-index: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(circle at 50% 45%, #fff7df 0, #ffd58f 24%, #c27a32 60%, #4a2410 100%);
+  box-shadow: inset 0 0 10px rgba(60, 25, 5, .8);
+}
+.bdoor__treasure { position: relative; width: 74%; max-width: 64px; height: auto; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 230, 170, .9), 0 0 12px rgba(255, 220, 150, .9); }
+.bdoor__leaf {
+  z-index: 2; background-image: var(--board); background-repeat: no-repeat;
+  transform-origin: 0 50%; transition: transform 1s cubic-bezier(.5, .05, .25, 1), box-shadow .6s;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.bdoor__lock { position: absolute; z-index: 3; right: -2px; bottom: 6%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3d4, #d9b47e 55%, #9c6a3a); color: #4a2c19; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.bdoor__lock svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+@media (min-width: 640px) { .bdoor__lock { width: 22px; height: 22px; right: -4px; } .bdoor__lock svg { width: 12px; height: 12px; } }
+/* portes disponibles : un liseré de lumière autour de l'arche */
+.bdoor--available::after { content: ""; position: absolute; inset: -2px; z-index: 0; border-radius: 50% 50% 6% 6% / 30% 30% 4% 4%; pointer-events: none; box-shadow: 0 0 6px 2px rgba(255, 214, 140, .85), 0 0 16px 4px rgba(255, 196, 110, .45); animation: g-pulse 2.6s ease-in-out infinite; }
+.bdoor--today::after { box-shadow: 0 0 8px 3px rgba(255, 225, 160, 1), 0 0 26px 8px rgba(255, 196, 110, .7); animation-duration: 1.6s; }
+.bdoor__star { position: absolute; z-index: 4; left: 50%; top: -16px; width: 22px; height: 22px; margin-left: -11px; pointer-events: none; animation: g-twk 1.8s ease-in-out infinite; }
+.bdoor__star::before, .bdoor__star::after { content: ""; position: absolute; left: 50%; top: 50%; background: radial-gradient(ellipse, #fffbe8, rgba(255, 230, 170, 0) 70%); }
+.bdoor__star::before { width: 100%; height: 3px; margin: -1.5px 0 0 -50%; }
+.bdoor__star::after { width: 3px; height: 100%; margin: -50% 0 0 -1.5px; }
+/* entrouverte au survol, ouverte quand le trésor a été trouvé */
+.bdoor--available .bdoor__btn:hover .bdoor__inside, .bdoor--available .bdoor__btn:focus-visible .bdoor__inside { opacity: 1; }
+.bdoor--available .bdoor__btn:hover .bdoor__leaf, .bdoor--available .bdoor__btn:focus-visible .bdoor__leaf { transform: rotateY(-24deg); box-shadow: 6px 0 10px rgba(0, 0, 0, .35); }
+.bdoor--explored .bdoor__inside { opacity: 1; }
+.bdoor--explored .bdoor__leaf { transform: rotateY(-70deg); box-shadow: 8px 0 12px rgba(0, 0, 0, .35); }
+.bdoor--explored .bdoor__btn:hover .bdoor__leaf { transform: rotateY(-82deg); }
+.bdoor.is-opening .bdoor__inside { opacity: 1; animation: g-flood 1s ease-in forwards; }
+.bdoor.is-opening .bdoor__leaf { transform: rotateY(-115deg); }
+.bdoor.is-shake { animation: g-shake .5s; }
+.board-wrap.is-zooming .bdoor:not(.is-opening)::after, .board-wrap.is-zooming .bdoor__star { opacity: 0; }
+.board__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 12px 0 0; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #7a4f2c; }
+.board__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { display: inline-block; width: 10px; height: 14px; border-radius: 6px 6px 2px 2px; background: #c9a26b; }
+.lg--today { box-shadow: 0 0 6px 2px rgba(255, 214, 140, 1); background: #f2d39b; }
+.lg--open { box-shadow: 0 0 4px 1px rgba(255, 214, 140, .8); }
+.lg--lock { background: radial-gradient(circle at 35% 30%, #fff3d4, #d9b47e 55%, #9c6a3a); border-radius: 50%; width: 11px; height: 11px; }
+@media (max-width: 639px) {
+  .facade { padding: 56px 5px 10px; border-radius: 22px 22px 12px 12px; }
+  .facade__lantern--l { left: 8px; top: 20px; } .facade__lantern--r { right: 8px; top: 20px; }
+  .facade .lantern { width: 24px; height: 46px; }
+  .calendar.page { padding-left: 8px; padding-right: 8px; }
+}
+@media (min-width: 640px) { .facade { max-width: 760px; } }
+.rm .board.is-zoom { transform: none; }
