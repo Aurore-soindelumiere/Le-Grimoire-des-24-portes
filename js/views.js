@@ -51,6 +51,8 @@
     if (!o) return '';
     var price = key === 'foyer' ? foyerPrice(o) : (o.price ? '<span class="offer__price">' + esc(o.price) + '</span>' : '');
     var btns = G.offerButtons(o);
+    // le grimoire du foyer reste secret (ni prix ni lien) jusqu'à son lancement
+    if (key === 'foyer' && !foyerLaunched()) { price = ''; btns = ''; o = Object.assign({}, o, { short: '', promoCode: '', promoText: '' }); }
     return '<aside class="offer appear">' +
       (key === 'coffret' ? '<div class="offer__visual"><img src="assets/illustre/offres/coffret.webp" width="397" height="209" alt="Le Coffret de lumière" loading="lazy"></div>' : '<div class="offer__seal" aria-hidden="true">' + G.art.treasurePic(opts.icon || 12) + '</div>') +
       '<p class="kicker">' + esc(opts.kicker || 'Pour aller plus loin') + '</p>' +
@@ -618,6 +620,7 @@
     var o = G.C.offers.foyer;
     var feats = (o.features || []).filter(Boolean);
     return '<div class="foyer-pres appear">' +
+      '<div class="offer__visual"><img src="assets/illustre/offres/foyer.webp" width="397" height="209" alt="' + esc(o.name) + '" loading="lazy"></div>' +
       '<p class="kicker">' + esc(o.badge || 'Nouvelle application') + '</p>' +
       '<h2>' + esc(o.name) + '</h2>' +
       (o.short ? '<p class="lead">' + esc(o.short) + '</p>' : placeholder('offers.foyer.short')) +

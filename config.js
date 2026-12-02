@@ -170,17 +170,24 @@ window.GRIMOIRE_CONFIG = {
     },
 
     foyer: {
-      name: 'Le Grimoire de mon foyer',
+      name: 'Le petit Grimoire du Foyer',
       badge: 'Nouvelle application',
-      price: '',                         // tarif normal, ex. : '29 €'
-      launchPrice: '',                   // tarif de lancement facultatif, ex. : '19 €'
-      launchPriceNote: '',               // ex. : 'jusqu’au 31 décembre'
-      short: '',                         // accroche d'une phrase
-      description: '',
-      features: [],
+      price: '19,99 €',                  // tarif normal
+      launchPrice: '14,99 €',            // tarif de lancement
+      launchPriceNote: 'offre de lancement jusqu’au 31 décembre',
+      short: 'Ton grimoire du foyer, toujours dans ta poche.',
+      description: 'Plantes, sel, eau, lune… tout ce que je pratique pour purifier, protéger et faire vivre l’énergie d’une maison, réuni dans un grimoire à emporter partout, avec des rituels qui te guident pas à pas.\n\nPas des recettes compliquées ni des accessoires introuvables : des gestes simples, avec ce que ta maison et la nature t’offrent déjà.',
+      features: [
+        'Le grimoire complet, l’essentiel et le texte intégral',
+        '10 rituels guidés et 9 ambiances sonores',
+        '11 alliés du foyer et la recherche par besoin',
+        'La carte oracle, le petit geste du jour et la lune',
+        'Ton journal de bord, privé, sur tous tes appareils',
+        'Accès à vie, améliorations incluses'
+      ],
       discoverUrl: '',
-      bookUrl: '',                       // lien d'achat
-      bookLabel: 'Ouvrir mon Grimoire de mon foyer',
+      bookUrl: 'https://petit-grimoire-du-foyer.pages.dev/decouvrir/',   // page de vente
+      bookLabel: 'Ouvrir mon grimoire',
       promoCode: '',
       promoText: '',
       // Date et heure de lancement (heure de Paris), format AAAA-MM-JJTHH:MM.
